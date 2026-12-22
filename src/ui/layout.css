@@ -45,26 +45,19 @@
     box-shadow: none;
   }
 
-  /* Room: scene on the left, status panel on the right */
-  .screen:has(> .room-stage) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
-    grid-template-rows: auto auto minmax(0, 1fr);
-  }
-  .screen:has(> .room-stage) > .hud,
-  .screen:has(> .room-stage) > .alert-strip { grid-column: 1 / -1; }
-  .screen:has(> .room-stage) > .room-stage { grid-column: 1; grid-row: 3; min-height: 0; }
+  /* Room: full-width scene, small floating clue / status box */
   .screen:has(> .room-stage) > .room-bottom-dock {
-    grid-column: 2;
-    grid-row: 3;
-    border-top: 0;
-    border-left: 2px solid rgba(255, 140, 59, 0.45);
-    justify-content: flex-start;
-    padding: 16px 14px;
+    position: absolute;
+    right: 14px;
+    bottom: 58px;
+    width: 300px;
+    z-index: 14;
+    border: 2px solid rgba(255, 140, 59, 0.55);
+    border-radius: 16px;
+    padding: 8px 10px;
+    background: rgba(22, 11, 44, 0.92);
+    box-shadow: 0 8px 24px rgba(8, 3, 20, 0.6);
   }
-  .room-bottom-dock .character-strip { flex-wrap: wrap; }
-  .room-bottom-dock .mini-portrait { width: 64px; height: 64px; }
-  .room-bottom-dock .speech-line { font-size: 1rem; flex-basis: 100%; order: 3; }
 
   /* Keep forms and menus readable on a wide screen */
   .title-dock, .title-hero, .screen-pad, .report-wrap, .report-footer {
@@ -76,7 +69,7 @@
   .modal-card { max-width: 560px; }
   .toast-layer { max-width: 560px; }
 
-  /* Racer: widescreen view, canvas keeps its aspect ratio */
+  /* Travel: widescreen canvas fills the window */
   .racer-canvas { object-fit: contain; }
   .racer-controls { width: 100%; max-width: 760px; margin: 0 auto; }
 
