@@ -1,0 +1,13 @@
+{
+  "name": "snooze-criminal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Snooze Criminal — a mobile-first morning-rush mystery game built with vanilla HTML, CSS, and ES modules.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
