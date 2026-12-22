@@ -11,12 +11,14 @@ const SPOTS = {
 const BOUNDS = { minX: 24, maxX: 336, minY: 228, maxY: 305 };
 const NEAR = 58;
 const SPEED = 120;
+const SCALE = 1.1;
 const START = { x: 182, y: 260 };
 
 const pos = { x: START.x, y: START.y };
 const joyVec = { x: 0, y: 0 };
 const keys = new Set();
 const seen = new WeakSet();
+const finePointer = window.matchMedia("(pointer: fine)").matches;
 let facing = 1;
 let phase = 0;
 let tapTarget = null;
@@ -44,14 +46,67 @@ function injectStyle() {
       box-shadow:0 0 16px rgba(255,217,90,.55);animation:walkPulse 1s ease-in-out infinite}
     .walk-act[hidden]{display:none}
     .walk-hint{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:4px 10px;border-radius:12px;
-      background:rgba(20,10,40,.8);color:#ffe9a8;font-size:.7rem;font-weight:800;white-space:nowrap;
-      animation:walkHint 7s forwards}
+      background:rgba(20,10,40,.8);color:#ffe9a8;font-size:.72rem;font-weight:800;white-space:nowrap;
+      animation:walkHint 9s forwards}
     .room-hotspot.walk-near{filter:drop-shadow(0 0 5px #ffd95a) drop-shadow(0 0 12px #ff4fa3)}
+    @media (pointer:fine){.walk-joy{display:none}}
     @keyframes walkPulse{50%{transform:scale(1.05)}}
-    @keyframes walkHint{0%,75%{opacity:1}100%{opacity:0}}
+    @keyframes walkHint{0%,80%{opacity:1}100%{opacity:0}}
     @media (prefers-reduced-motion:reduce){.walk-act{animation:none}}
   `;
   document.head.appendChild(st);
+}
+
+function buildAvatar(mood) {
+  const skin = "#e3ab7e";
+  const eyes = mood === "panicked"
+    ? `<circle cx="2.5" cy="-21" r="3.2" fill="#fff"/><circle cx="3.3" cy="-21" r="1.5" fill="#111"/><circle cx="10" cy="-21" r="3.2" fill="#fff"/><circle cx="10.8" cy="-21" r="1.5" fill="#111"/>`
+    : mood === "happy"
+      ? `<circle cx="3" cy="-21" r="1.9" fill="#111"/><circle cx="10" cy="-21" r="1.9" fill="#111"/>`
+      : `<path d="M0 -20.5 h6 M7 -20.5 h6" stroke="#111" stroke-width="2" stroke-linecap="round"/>`;
+  const mouth = mood === "panicked"
+    ? `<ellipse cx="7" cy="-11" rx="3.4" ry="3" fill="#3a0d1c"/>`
+    : mood === "happy"
+      ? `<path d="M2 -13 q5 6 10 0" stroke="#471d29" stroke-width="2" fill="none" stroke-linecap="round"/>`
+      : `<ellipse cx="7" cy="-11" rx="2.6" ry="3" fill="#471d29"/>`;
+  const extra = mood === "panicked"
+    ? `<path d="M19 -30 q3 5 0 8 q-3 -3 0 -8" fill="#38bdf8"/>`
+    : mood === "sleepy"
+      ? `<text x="17" y="-33" fill="#ffd95a" font-size="9" font-weight="900">z</text>`
+      : "";
+  const leg = (x, cls, col) => `<g transform="translate(${x} 0)"><g class="${cls}"><rect x="-4.5" y="18" width="9" height="17" rx="4" fill="${col}"/><path d="M-6 34 h13 q3 0 3 4 v2 h-16z" fill="#f8fafc"/><rect x="-6" y="38" width="16" height="3" rx="1.5" fill="#ff4fa3"/></g></g>`;
+  const arm = (x, cls, col) => `<g transform="translate(${x} -2)"><g class="${cls}"><rect x="-3" y="-2" width="6" height="18" rx="3" fill="${col}"/><circle cx="0" cy="17" r="3.4" fill="${skin}"/></g></g>`;
+  return `
+    <ellipse cx="0" cy="40" rx="19" ry="5.5" fill="#000" opacity="0.35"/>
+    ${leg(-5, "wk-legB", "#1c274a")}
+    ${arm(-9, "wk-armB", "#1f8fc4")}
+    <rect x="-19" y="-5" width="12" height="24" rx="6" fill="#ff6b35" stroke="#ffe66d" stroke-width="1.5"/>
+    ${leg(5, "wk-legF", "#27345f")}
+    <rect x="-11" y="-7" width="23" height="27" rx="9" fill="#38bdf8"/>
+    <rect x="-11" y="7" width="23" height="4" fill="#fff" opacity="0.3"/>
+    <path d="M-5 -6 L-2 18" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/>
+    ${arm(9, "wk-armF", "#2aa6e0")}
+    <rect x="1" y="-10" width="8" height="6" fill="${skin}"/>
+    <circle cx="-6" cy="-19" r="3" fill="#cf935f"/>
+    <circle cx="5" cy="-20" r="13.5" fill="${skin}"/>
+    <path d="M-9 -22 Q-9 -37 5 -36 Q19 -36 18.5 -21 Q13 -29 5 -28 Q-3 -28 -9 -22Z" fill="#190d29"/>
+    <path d="M-1 -35 q4 -8 11 -2 q-5 0 -7 3z" fill="#190d29"/>
+    ${eyes}
+    <path d="M8 -17 q3 1 1 3" stroke="#c68b5e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    ${mouth}
+    ${extra}`;
+}
+
+function animateParts(moving) {
+  const p = current.parts;
+  const t = performance.now() / 1000;
+  const s = moving ? Math.sin(phase) : Math.sin(t * 2) * 0.06;
+  const lg = moving ? 30 : 0;
+  const ar = moving ? 26 : 8;
+  p.legF.setAttribute("transform", `rotate(${(-s * lg).toFixed(1)} 0 18)`);
+  p.legB.setAttribute("transform", `rotate(${(s * lg).toFixed(1)} 0 18)`);
+  p.armF.setAttribute("transform", `rotate(${(s * ar).toFixed(1)} 0 -2)`);
+  p.armB.setAttribute("transform", `rotate(${(-s * ar).toFixed(1)} 0 -2)`);
 }
 
 function nearestSpot() {
@@ -80,9 +135,20 @@ function init(svg) {
   injectStyle();
   stage.querySelectorAll(".walk-ui").forEach((n) => n.remove());
 
+  const old = avatar.innerHTML;
+  const mood = old.includes('ry="3.5"') ? "panicked" : old.includes("q5 5 10 0") ? "happy" : "sleepy";
+  avatar.innerHTML = buildAvatar(mood);
+  const parts = {
+    legF: avatar.querySelector(".wk-legF"),
+    legB: avatar.querySelector(".wk-legB"),
+    armF: avatar.querySelector(".wk-armF"),
+    armB: avatar.querySelector(".wk-armB"),
+  };
+
   const ui = document.createElement("div");
   ui.className = "walk-ui";
-  ui.innerHTML = `<div class="walk-hint">Walk: joystick / WASD / tap floor</div>
+  const hint = finePointer ? "WASD / arrows to walk \u2022 E to use \u2022 click floor to go" : "Joystick to walk \u2022 tap floor to go";
+  ui.innerHTML = `<div class="walk-hint">${hint}</div>
     <div class="walk-joy" aria-label="Movement joystick"><div class="walk-knob"></div></div>
     <button class="walk-act" type="button" hidden></button>`;
   stage.appendChild(ui);
@@ -135,7 +201,7 @@ function init(svg) {
     pendingSpot = id;
   }, true);
 
-  current = { svg, avatar, act, near: null, shownLabel: "" };
+  current = { svg, avatar, act, parts, near: null };
 }
 
 function updateNear() {
@@ -147,7 +213,7 @@ function updateNear() {
   if (!id) { current.act.hidden = true; return; }
   current.svg.querySelector(`[data-spot="${id}"]`)?.classList.add("walk-near");
   const label = document.querySelector(`[data-spot-btn="${id}"]`)?.textContent?.trim() || id;
-  current.act.textContent = `${label} • TAP / E`;
+  current.act.textContent = `${label} \u2022 TAP / E`;
   current.act.hidden = false;
 }
 
@@ -167,15 +233,17 @@ function step(dt) {
     }
   }
   const m = Math.min(1, Math.hypot(vx, vy));
-  if (m > 0.05) {
+  const moving = m > 0.05;
+  if (moving) {
     const len = Math.hypot(vx, vy);
     pos.x = clamp(pos.x + (vx / len) * m * SPEED * dt, BOUNDS.minX, BOUNDS.maxX);
     pos.y = clamp(pos.y + (vy / len) * m * SPEED * dt, BOUNDS.minY, BOUNDS.maxY);
     if (Math.abs(vx) > 0.1) facing = vx < 0 ? -1 : 1;
-    phase += dt * 12;
+    phase += dt * 13;
   }
-  const bob = m > 0.05 ? Math.sin(phase) * 1.8 : 0;
-  current.avatar.setAttribute("transform", `translate(${pos.x.toFixed(1)}, ${(pos.y + bob).toFixed(1)}) scale(${facing}, 1)`);
+  const bob = moving ? Math.abs(Math.sin(phase)) * -2.2 : 0;
+  current.avatar.setAttribute("transform", `translate(${pos.x.toFixed(1)}, ${(pos.y + bob).toFixed(1)}) scale(${facing * SCALE}, ${SCALE})`);
+  animateParts(moving);
   updateNear();
 
   if (pendingSpot && !tapTarget && !blocked) {

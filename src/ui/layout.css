@@ -1,0 +1,100 @@
+/* Layout overrides: walk-to-interact room (no bottom task buttons), widescreen desktop, portrait mobile. */
+
+.quick-actions-row { display: none !important; }
+
+.room-stage {
+  background: linear-gradient(180deg, #3c1b5f 0%, #6a2768 72%, #2b1644 72%, #190b2a 100%);
+}
+
+.racer-canvas-box {
+  background: linear-gradient(180deg, #4c9be0 0%, #fdebc8 41%, #6fa05a 41%, #557f33 100%);
+}
+
+.fs-btn { display: none; }
+
+/* Phones must stay in portrait */
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 520px) {
+  #app { visibility: hidden; }
+  body::after {
+    content: "\1F4F1  Rotate your phone to portrait to play";
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: #140b29;
+    color: #ffd95a;
+    font: 900 1.2rem/1.4 "Trebuchet MS", system-ui, sans-serif;
+  }
+}
+
+/* Desktop / tablet landscape: full-window widescreen layout */
+@media (min-width: 900px) {
+  html, body { height: 100vh; overflow: hidden; }
+  body { display: block; padding: 0; }
+  #app {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Room: scene on the left, status panel on the right */
+  .screen:has(> .room-stage) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .screen:has(> .room-stage) > .hud,
+  .screen:has(> .room-stage) > .alert-strip { grid-column: 1 / -1; }
+  .screen:has(> .room-stage) > .room-stage { grid-column: 1; grid-row: 3; min-height: 0; }
+  .screen:has(> .room-stage) > .room-bottom-dock {
+    grid-column: 2;
+    grid-row: 3;
+    border-top: 0;
+    border-left: 2px solid rgba(255, 140, 59, 0.45);
+    justify-content: flex-start;
+    padding: 16px 14px;
+  }
+  .room-bottom-dock .character-strip { flex-wrap: wrap; }
+  .room-bottom-dock .mini-portrait { width: 64px; height: 64px; }
+  .room-bottom-dock .speech-line { font-size: 1rem; flex-basis: 100%; order: 3; }
+
+  /* Keep forms and menus readable on a wide screen */
+  .title-dock, .title-hero, .screen-pad, .report-wrap, .report-footer {
+    width: 100%;
+    max-width: 620px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .modal-card { max-width: 560px; }
+  .toast-layer { max-width: 560px; }
+
+  /* Racer: widescreen view, canvas keeps its aspect ratio */
+  .racer-canvas { object-fit: contain; }
+  .racer-controls { width: 100%; max-width: 760px; margin: 0 auto; }
+
+  .fs-btn {
+    display: flex;
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    z-index: 9000;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    background: rgba(20, 11, 41, 0.8);
+    font-size: 1.1rem;
+    opacity: 0.75;
+  }
+  .fs-btn:hover { opacity: 1; }
+}
