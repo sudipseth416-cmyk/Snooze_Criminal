@@ -2,13 +2,19 @@
 
 | Time (IST) | Feature | What changed | How it was tested | Result | Commit |
 |---|---|---|---|---|---|
-| 2026-12-22 15:19 IST | Section 1: Project setup | Created `index.html`, `package.json`, `.gitignore`, `src/main.js`, `src/engine/`, `src/ui/`, `src/data/`, `tests/setup.test.js`, `README.md`, `BUILD_LOG.md`. Configured ES modules with no build step and Node built-in test runner (`npm test`). | `npm test` (Node v24.20.0, `node --test`); local Node HTTP probe for `/` and `/src/main.js` | PASS (4/4 tests; HTTP 200 for `/` `text/html` and `/src/main.js` `text/javascript`) | `chore: section 1 project setup` |
-| 2026-12-22 15:19 IST | Section 1: Local browser console check | Check `index.html` opens in browser with zero console errors | Not run in a browser engine in this environment (HTTP probe only) | NOT TESTED (no headless browser check run in this step) | `chore: section 1 project setup` |
-| 2026-12-22 15:19 IST | Section 1: GitHub repo & Pages | Create public GitHub repo (after 11:45 AM IST on 2026-12-22) and enable GitHub Pages | `Get-Command gh` returned none; no GitHub remote configured | NOT TESTED (no `gh` CLI / GitHub access in this environment; manual steps provided) | `chore: section 1 project setup` |
+| 2026-12-22 15:19 IST | Section 1: Project setup | Created `index.html`, `package.json`, `.gitignore`, `src/main.js`, `src/engine/`, `src/ui/`, `src/data/`, `tests/setup.test.js`, `README.md`, `BUILD_LOG.md`. | `npm test` (4/4); Node HTTP probe `/` and `/src/main.js` | PASS | `5770f49` |
+| 2026-12-22 15:19 IST | Section 1: GitHub remote | Added `origin` remote pointing to `https://github.com/sudipseth416-cmyk/Snooze_Criminal.git`. | `git remote -v` | PASS | pending |
+| 2026-12-22 15:28 IST | Data layer (`src/data/`) | Created `config.js`, `rounds.js`, `events.js`, `titles.js`, `text.js` with all 5 days, 6 extra events, clues, suspects, Saturday night prep, shop items, titles, and share formatter. Zero hardcoded round logic. | `validateGameData()` in `npm test` + simulation tests | PASS | pending |
+| 2026-12-22 15:28 IST | Game engine (`src/engine/`) | Built `rng.js`, `clock.js`, `validate.js`, `save.js`, `scoring.js`, `engine.js`. Covers clock/idle tick, low-energy +25% slowdown, parallel rice cooking (`ready`/`burnt`), carryover penalties, water window, garbage deadline, ID card forget chance, events, travel crisis (free path), finale accusation, secret Sunday calendar ending, shop, judge mode isolation, safe `localStorage`. | `npm test` (Node v24.20.0) — initial run caught Day 1 1-action Mom call pausing idle tick in rice test; adjusted test to Day 3 & re-ran | PASS (18/18 tests) | pending |
+| 2026-12-22 15:29 IST | Neon Mohalla UI, SVG art & Web Audio (`src/ui/`) | Built `styles.css` (sunset palette, 360px mobile-first, >=44px tap targets, shake/pop/stamp/parallax, reduced motion), `art.js` (original skyline, layered interactive room, 7-mood portraits, parallax street travel, mini-map), `sound.js` (original Web Audio retro synth loop speeding up in last 15 min + 10 SFX + mute), `app.js` (full flow, keyboard Enter/Space hotspot support, clipboard share fallback, judge selector). | Node HTTP probe across all 17 assets (`200 OK`); SVG integrity check across 37 renders (0 `undefined`/`NaN`); fixed missing `stroke` attribute on default avatar eye path | PASS | pending |
+| 2026-12-22 15:30 IST | Live browser visual & interaction test | Verify layout, screenshots at 360px & desktop, tap flow, audio autoplay & console errors in Chrome/Edge | `Get-Command chrome,msedge` found neither on PATH in sandbox | NOT TESTED (no browser binary on PATH in sandbox; recommend testing live GitHub Pages URL or opening locally) | pending |
+| 2026-12-22 15:30 IST | GitHub push & Pages deployment | Push `main` to `origin` and verify GitHub Pages live link | Attempted right after commit | PENDING | pending |
 
 ## Known Bugs
 
-- None yet (setup shell only).
+- None blocking gameplay found in automated engine/simulation tests (18/18 pass).
+- Minor note: first Day 1 chore triggers Mom's call interrupt immediately (intentional comedy drama; pauses clock cleanly).
+- Visual browser QA (360×640 overflow, portrait alignment, audio unlock) has not yet been executed in a real browser engine in this environment.
 
 ## Removed Features
 

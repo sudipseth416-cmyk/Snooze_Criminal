@@ -1,0 +1,514 @@
+// Original inline SVG illustrations for "Neon Mohalla" visual style.
+// Zero external images, zero copyrighted characters or logos.
+
+export function renderTitleSkylineSvg() {
+  return `
+  <svg class="title-skyline" viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="nmSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#140928"/>
+        <stop offset="38%" stop-color="#45195e"/>
+        <stop offset="68%" stop-color="#c2346d"/>
+        <stop offset="100%" stop-color="#ff8c3b"/>
+      </linearGradient>
+      <linearGradient id="nmSun" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fff6a8"/>
+        <stop offset="55%" stop-color="#ff9933"/>
+        <stop offset="100%" stop-color="#ff3d9a"/>
+      </linearGradient>
+      <clipPath id="sunClip">
+        <circle cx="200" cy="340" r="105"/>
+      </clipPath>
+    </defs>
+
+    <rect width="400" height="720" fill="url(#nmSky)"/>
+
+    <!-- Stars -->
+    <g fill="#fff8dc" opacity="0.75">
+      <circle cx="42" cy="68" r="1.8"/><circle cx="112" cy="40" r="1.2"/>
+      <circle cx="288" cy="54" r="1.6"/><circle cx="352" cy="96" r="1.4"/>
+      <circle cx="72" cy="148" r="1.1"/><circle cx="318" cy="152" r="1.7"/>
+      <circle cx="188" cy="78" r="1.2"/><circle cx="235" cy="118" r="1.5"/>
+    </g>
+
+    <!-- Retro slatted sunset sun -->
+    <g clip-path="url(#sunClip)">
+      <circle cx="200" cy="340" r="105" fill="url(#nmSun)"/>
+      <g fill="#7d215f" opacity="0.65">
+        <rect x="85" y="348" width="230" height="5"/>
+        <rect x="85" y="362" width="230" height="7"/>
+        <rect x="85" y="378" width="230" height="9"/>
+        <rect x="85" y="396" width="230" height="12"/>
+        <rect x="85" y="416" width="230" height="16"/>
+      </g>
+    </g>
+
+    <!-- Birds -->
+    <g stroke="#2a0f3b" stroke-width="2.5" fill="none" stroke-linecap="round">
+      <path d="M98 242 q7 -7 14 0 q7 -7 14 0"/>
+      <path d="M262 214 q6 -6 12 0 q6 -6 12 0"/>
+    </g>
+
+    <!-- Distant Mohalla skyline + water tanks -->
+    <g fill="#2d1145">
+      <rect x="0" y="368" width="66" height="240"/>
+      <rect x="18" y="348" width="28" height="20"/>
+      <rect x="64" y="398" width="58" height="210"/>
+      <rect x="122" y="330" width="70" height="278"/>
+      <rect x="142" y="310" width="30" height="20"/>
+      <rect x="192" y="382" width="54" height="226"/>
+      <rect x="246" y="344" width="76" height="264"/>
+      <rect x="272" y="324" width="24" height="20"/>
+      <rect x="322" y="374" width="78" height="234"/>
+    </g>
+
+    <!-- Overhead water tank legs & TV antennas -->
+    <g stroke="#1b0a2b" stroke-width="2.5">
+      <line x1="33" y1="348" x2="33" y2="336"/>
+      <line x1="158" y1="310" x2="158" y2="292"/>
+      <line x1="149" y1="296" x2="167" y2="296"/>
+      <line x1="285" y1="324" x2="285" y2="306"/>
+      <path d="M0 422 Q110 458 200 426 T400 434" fill="none" opacity="0.65"/>
+    </g>
+
+    <!-- Warm apartment windows -->
+    <g fill="#ffd95a" opacity="0.82">
+      <rect x="14" y="392" width="12" height="16" rx="2"/>
+      <rect x="38" y="392" width="12" height="16" rx="2"/>
+      <rect x="14" y="426" width="12" height="16" rx="2"/>
+      <rect x="136" y="352" width="14" height="18" rx="2"/>
+      <rect x="164" y="352" width="14" height="18" rx="2"/>
+      <rect x="136" y="388" width="14" height="18" rx="2"/>
+      <rect x="260" y="368" width="14" height="18" rx="2"/>
+      <rect x="292" y="368" width="14" height="18" rx="2"/>
+      <rect x="342" y="398" width="14" height="18" rx="2"/>
+      <rect x="370" y="432" width="12" height="16" rx="2"/>
+    </g>
+
+    <!-- Foreground rooftops & glowing chai stall -->
+    <rect x="0" y="505" width="400" height="215" fill="#170929"/>
+    <rect x="0" y="500" width="400" height="8" fill="#ff4fa3" opacity="0.55"/>
+
+    <!-- Palm silhouettes -->
+    <g fill="#160726">
+      <path d="M40 510 Q32 455 18 424 L26 422 Q42 458 48 510 Z"/>
+      <path d="M22 422 Q-2 414 -12 430 Q10 426 22 428 Z"/>
+      <path d="M22 422 Q18 398 0 396 Q16 410 22 422 Z"/>
+      <path d="M22 422 Q46 398 62 416 Q42 416 22 424 Z"/>
+      <path d="M358 510 Q368 455 382 420 L374 418 Q358 456 350 510 Z"/>
+      <path d="M378 418 Q350 400 332 416 Q356 414 378 420 Z"/>
+      <path d="M378 418 Q392 396 412 406 Q394 414 378 420 Z"/>
+    </g>
+
+    <!-- Glowing Chai Stall Neon Sign -->
+    <rect x="18" y="468" width="84" height="28" rx="6" fill="#230b36" stroke="#2dd4bf" stroke-width="2.5"/>
+    <text x="60" y="486" text-anchor="middle" fill="#2dd4bf" font-size="11" font-weight="900" font-family="Trebuchet MS, sans-serif">CHAI 24x7</text>
+
+    <!-- Neon road perspective lines -->
+    <g stroke="#ff8c3b" stroke-width="2" opacity="0.45">
+      <line x1="200" y1="508" x2="0" y2="720"/>
+      <line x1="200" y1="508" x2="400" y2="720"/>
+      <line x1="200" y1="508" x2="110" y2="720"/>
+      <line x1="200" y1="508" x2="290" y2="720"/>
+    </g>
+    <g stroke="#ff4fa3" stroke-width="1.5" opacity="0.35">
+      <line x1="0" y1="548" x2="400" y2="548"/>
+      <line x1="0" y1="598" x2="400" y2="598"/>
+      <line x1="0" y1="658" x2="400" y2="658"/>
+    </g>
+  </svg>`;
+}
+
+export function renderMiniMapSvg(phase, progress = 0) {
+  const clamped = Math.max(0, Math.min(1, progress));
+  const dotX = phase === "room" || phase === "snooze" || phase === "guess" ? 10 : phase === "report" || phase === "accusation" ? 58 : 10 + clamped * 48;
+  const dotY = phase === "room" || phase === "snooze" ? 30 : phase === "report" || phase === "accusation" ? 14 : 30 - Math.sin(clamped * Math.PI) * 14 - clamped * 16;
+
+  return `
+  <svg viewBox="0 0 68 44" width="68" height="44" aria-label="Mohalla mini-map">
+    <rect width="68" height="44" fill="#130926"/>
+    <path d="M10 30 Q30 34 36 22 T58 14" fill="none" stroke="#ff4fa3" stroke-width="2.5" stroke-dasharray="3 2"/>
+    <circle cx="10" cy="30" r="4" fill="#2dd4bf"/>
+    <circle cx="58" cy="14" r="4" fill="#ffd95a"/>
+    <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.5" fill="#fff" stroke="#ff8c3b" stroke-width="2"/>
+    <text x="6" y="41" fill="#9de8df" font-size="6.5" font-weight="800">HOME</text>
+    <text x="41" y="10" fill="#ffe680" font-size="6.5" font-weight="800">CAMPUS</text>
+  </svg>`;
+}
+
+export function renderPortraitSvg(speaker = "You", mood = "sleepy") {
+  const isDog = speaker.toLowerCase().includes("sheru") || speaker.toLowerCase().includes("dog");
+  const isMom = speaker.toLowerCase().includes("mom");
+  const isUncle = speaker.toLowerCase().includes("uncle");
+  const isRoommate = speaker.toLowerCase().includes("roommate");
+
+  if (isDog) {
+    return `
+    <svg viewBox="0 0 64 64" width="100%" height="100%" aria-label="Sheru the dog">
+      <rect width="64" height="64" fill="#3a1954"/>
+      <polygon points="16,26 10,8 26,18" fill="#d99145"/>
+      <polygon points="48,26 54,8 38,18" fill="#d99145"/>
+      <circle cx="32" cy="35" r="20" fill="#e6a65c"/>
+      <ellipse cx="32" cy="42" rx="11" ry="8" fill="#fff1d6"/>
+      <circle cx="24" cy="31" r="3" fill="#1e1038"/>
+      <circle cx="40" cy="31" r="3" fill="#1e1038"/>
+      <ellipse cx="32" cy="39" rx="4.5" ry="3" fill="#1e1038"/>
+      <path d="M26 46 q6 6 12 0" fill="none" stroke="#ff4f7b" stroke-width="3" stroke-linecap="round"/>
+      <rect x="20" y="52" width="24" height="6" rx="3" fill="#ff4fa3"/>
+    </svg>`;
+  }
+
+  const skin = isMom ? "#f0ba8d" : isUncle ? "#d99d73" : isRoommate ? "#e8b489" : "#e3ab7e";
+  const hair = isUncle ? "#cbd5e1" : isMom ? "#1f1230" : isRoommate ? "#4a2511" : "#190d29";
+  const shirt = isMom ? "#ff4fa3" : isUncle ? "#2dd4bf" : isRoommate ? "#ff8c3b" : "#38bdf8";
+
+  let eyes = `<circle cx="24" cy="33" r="2.7" fill="#1a0d2b"/><circle cx="40" cy="33" r="2.7" fill="#1a0d2b"/>`;
+  let mouth = `<path d="M26 43 q6 5 12 0" stroke="#471d29" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  let extra = "";
+
+  if (mood === "sleepy") {
+    eyes = `<path d="M20 33 q4 3 8 0" stroke="#1a0d2b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M36 33 q4 3 8 0" stroke="#1a0d2b" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    mouth = `<ellipse cx="32" cy="43" rx="3.5" ry="4" fill="#471d29"/>`;
+    extra = `<text x="47" y="18" fill="#ffd95a" font-size="11" font-weight="900">Z</text>`;
+  } else if (mood === "panicked" || mood === "shocked") {
+    eyes = `<circle cx="24" cy="32" r="4.5" fill="#fff"/><circle cx="24" cy="32" r="2" fill="#1a0d2b"/>
+            <circle cx="40" cy="32" r="4.5" fill="#fff"/><circle cx="40" cy="32" r="2" fill="#1a0d2b"/>`;
+    mouth = `<ellipse cx="32" cy="44" rx="5.5" ry="4.5" fill="#3a0d1c"/>`;
+    extra = `<path d="M51 16 q4 7 0 11 q-4 -4 0 -11" fill="#38bdf8"/>`;
+  } else if (mood === "happy" || mood === "smug") {
+    mouth = `<path d="M24 41 q8 9 16 0" stroke="#471d29" stroke-width="2.8" fill="#fff" stroke-linecap="round"/>`;
+    extra = `<circle cx="19" cy="39" r="3" fill="#ff6b9d" opacity="0.5"/><circle cx="45" cy="39" r="3" fill="#ff6b9d" opacity="0.5"/>`;
+  } else if (mood === "burnt") {
+    eyes = `<text x="20" y="36" font-size="10" fill="#1a0d2b" font-weight="900">×</text>
+            <text x="36" y="36" font-size="10" fill="#1a0d2b" font-weight="900">×</text>`;
+    mouth = `<path d="M26 44 q6 -4 12 0" stroke="#22101f" stroke-width="2.5" fill="none"/>`;
+    extra = `<circle cx="32" cy="34" r="16" fill="#111" opacity="0.22"/>`;
+  }
+
+  return `
+  <svg viewBox="0 0 64 64" width="100%" height="100%" aria-label="${speaker} portrait (${mood})">
+    <rect width="64" height="64" fill="#351652"/>
+    <circle cx="32" cy="60" r="20" fill="${shirt}"/>
+    <circle cx="32" cy="33" r="18" fill="${skin}"/>
+    ${
+      isMom
+        ? `<path d="M12 31 q2 -21 20 -21 q20 0 20 21 q-8 -11 -20 -11 q-12 0 -20 11" fill="${hair}"/>
+           <circle cx="32" cy="28" r="2.2" fill="#ff3b5c"/>`
+        : isUncle
+          ? `<path d="M15 28 q4 -16 17 -16 q13 0 17 16 q-6 -7 -17 -7 q-11 0 -17 7" fill="${hair}"/>
+             <path d="M22 39 q5 -4 10 0 q5 -4 10 0" stroke="#475569" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+          : `<path d="M14 29 q2 -18 18 -18 q18 0 18 18 q-5 -8 -18 -9 q-11 1 -18 9" fill="${hair}"/>
+             <path d="M19 16 q7 -9 14 -2 q6 -8 12 2" fill="${hair}"/>`
+    }
+    ${eyes}
+    ${mouth}
+    ${extra}
+  </svg>`;
+}
+
+export function renderRoomSvg({ day, round, clue }) {
+  const done = day.completedTasks || {};
+  const riceStatus = day.rice?.status || "idle";
+  const waterActive = day.waterWindow?.status === "active";
+  const waterFilled = day.waterWindow?.status === "filled";
+  const clueSpot = !day.clueCollected && clue ? clue.spot : null;
+  const deadlineHot = day.deadlineTask && !day.deadlineTask.missed && !done[day.deadlineTask.taskId];
+  const isSunday = Boolean(round.hasCalendarSecret);
+
+  const sparkle = (x, y, label) => `
+    <g class="clue-sparkle" transform="translate(${x}, ${y})">
+      <circle r="13" fill="#ffd95a" opacity="0.28"/>
+      <polygon points="0,-10 3,-3 10,0 3,3 0,10 -3,3 -10,0 -3,-3" fill="#fff3a1" stroke="#ff4fa3" stroke-width="1.5"/>
+      <text y="21" text-anchor="middle" fill="#fff3a1" font-size="8.5" font-weight="900">${label}</text>
+    </g>`;
+
+  const chipTag = (x, y, text, color = "#190c30", border = "#ff8c3b", textCol = "#fff") => `
+    <g class="hotspot-badge" transform="translate(${x}, ${y})">
+      <rect x="-32" y="-11" width="64" height="20" rx="10" fill="${color}" stroke="${border}" stroke-width="1.8" opacity="0.95"/>
+      <text y="3" text-anchor="middle" fill="${textCol}" font-size="9.5" font-weight="900">${text}</text>
+    </g>`;
+
+  return `
+  <svg class="room-svg" viewBox="0 0 360 350" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive student room">
+    <defs>
+      <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3c1b5f"/>
+        <stop offset="62%" stop-color="#6a2768"/>
+        <stop offset="100%" stop-color="#8b3461"/>
+      </linearGradient>
+      <linearGradient id="winSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2c1252"/>
+        <stop offset="55%" stop-color="#d43f71"/>
+        <stop offset="100%" stop-color="#ffb347"/>
+      </linearGradient>
+      <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#2b1644"/>
+        <stop offset="100%" stop-color="#190b2a"/>
+      </linearGradient>
+      <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffb347" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#ff4fa3" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Ceiling & Back Wall -->
+    <rect x="0" y="0" width="360" height="252" fill="url(#wallGrad)"/>
+    <rect x="0" y="0" width="360" height="26" fill="#230e3d"/>
+    <!-- Tube light glow -->
+    <rect x="115" y="10" width="130" height="5" rx="2.5" fill="#e0f2fe"/>
+    <ellipse cx="180" cy="24" rx="115" ry="18" fill="#7dd3fc" opacity="0.16"/>
+
+    <!-- Spinning Ceiling Fan -->
+    <g>
+      <rect x="177" y="15" width="6" height="21" fill="#1e1033"/>
+      <g class="fan-blades">
+        <rect x="130" y="33" width="100" height="6" rx="3" fill="#281242" stroke="#ff8c3b" stroke-width="0.8"/>
+        <rect x="177" y="12" width="6" height="48" rx="3" fill="#281242" stroke="#ff8c3b" stroke-width="0.8"/>
+      </g>
+      <circle cx="180" cy="36" r="7" fill="#ffd95a"/>
+    </g>
+
+    <!-- Sunset Balcony Window -->
+    <g>
+      <rect x="132" y="54" width="96" height="74" rx="4" fill="url(#winSky)" stroke="#230d38" stroke-width="5"/>
+      <circle cx="180" cy="96" r="18" fill="#ffe66d" opacity="0.9"/>
+      <path d="M132 108 L152 98 L168 106 L190 92 L228 108 L228 128 L132 128 Z" fill="#2b1040"/>
+      <!-- Iron grill -->
+      <g stroke="#210d35" stroke-width="2.5">
+        <line x1="156" y1="54" x2="156" y2="128"/>
+        <line x1="180" y1="54" x2="180" y2="128"/>
+        <line x1="204" y1="54" x2="204" y2="128"/>
+        <line x1="132" y1="90" x2="228" y2="90"/>
+      </g>
+    </g>
+
+    <!-- Mosaic Terrazzo Floor -->
+    <rect x="0" y="250" width="360" height="100" fill="url(#floorGrad)"/>
+    <g stroke="#ff4fa3" stroke-width="1" opacity="0.22">
+      <line x1="0" y1="274" x2="360" y2="274"/>
+      <line x1="0" y1="302" x2="360" y2="302"/>
+      <line x1="0" y1="332" x2="360" y2="332"/>
+      <line x1="72" y1="250" x2="38" y2="350"/>
+      <line x1="144" y1="250" x2="132" y2="350"/>
+      <line x1="216" y1="250" x2="228" y2="350"/>
+      <line x1="288" y1="250" x2="322" y2="350"/>
+    </g>
+    <!-- Diagonal Sunset Light Beam -->
+    <polygon points="132,128 228,128 310,335 76,335" fill="url(#sunBeam)" pointer-events="none"/>
+
+    <!-- Framed Retro Poster -->
+    <g transform="translate(88, 66)">
+      <rect width="30" height="40" rx="3" fill="#1e0f38" stroke="#ffd95a" stroke-width="2"/>
+      <circle cx="15" cy="18" r="7" fill="#ff4fa3"/>
+      <rect x="6" y="28" width="18" height="4" rx="2" fill="#2dd4bf"/>
+    </g>
+
+    <!-- WALL CALENDAR (Tappable — holds Secret Ending!) -->
+    <g class="room-hotspot" data-spot="calendar" role="button" tabindex="0" aria-label="Wall calendar showing ${round.dayName}">
+      <rect x="242" y="56" width="46" height="54" rx="5" fill="#fff6ea" stroke="${isSunday ? "#ffd95a" : "#ff4fa3"}" stroke-width="${isSunday ? 3.5 : 2.2}"/>
+      <rect x="242" y="56" width="46" height="17" rx="4" fill="${isSunday ? "#ff3b5c" : "#7c2d6e"}"/>
+      <text x="265" y="68" text-anchor="middle" fill="#fff" font-size="9" font-weight="900">${round.shortDay}</text>
+      <text x="265" y="95" text-anchor="middle" fill="#1d0d33" font-size="18" font-weight="900">${round.dateLabel}</text>
+      ${isSunday ? `<circle cx="284" cy="60" r="6" fill="#ffd95a" class="clue-sparkle"/>` : ""}
+      ${chipTag(265, 122, isSunday ? "SUN!!" : round.shortDay, "#1b0d30", isSunday ? "#ffd95a" : "#2dd4bf", isSunday ? "#ffd95a" : "#bff8f0")}
+    </g>
+
+    <!-- BATHROOM / TAP & BUCKET -->
+    <g class="room-hotspot ${done.freshen ? "done" : ""}" data-spot="bathroom" role="button" tabindex="0" aria-label="Bathroom and water tap">
+      <rect x="10" y="68" width="66" height="182" rx="6" fill="#1c3f59" stroke="#2dd4bf" stroke-width="2.5"/>
+      <rect x="18" y="80" width="50" height="72" rx="4" fill="#235775" opacity="0.7"/>
+      <circle cx="63" cy="166" r="4" fill="#ffd95a"/>
+      <!-- Hanging towel -->
+      <path d="M22 108 h24 v38 l-6 -4 l-6 4 l-6 -4 l-6 4 z" fill="#ff4fa3"/>
+      <!-- Bucket + Tap -->
+      <rect x="22" y="218" width="34" height="28" rx="4" fill="#0ea5e9" stroke="#bae6fd" stroke-width="2"/>
+      ${
+        waterActive
+          ? `<rect x="37" y="182" width="5" height="40" fill="#7dd3fc" opacity="0.9"/>
+             <circle cx="39" cy="222" r="8" fill="#bae6fd" opacity="0.6" class="clue-sparkle"/>`
+          : waterFilled
+            ? `<ellipse cx="39" cy="220" rx="14" ry="4" fill="#7dd3fc"/>`
+            : ""
+      }
+      ${chipTag(43, 198, waterActive ? "WATER!" : done.freshen ? "BATH ✓" : "BATH", waterActive ? "#083344" : "#190c30", waterActive ? "#38bdf8" : done.freshen ? "#34d399" : "#2dd4bf")}
+    </g>
+
+    <!-- BED (Clean Room) -->
+    <g class="room-hotspot ${done.clean ? "done" : ""}" data-spot="bed" role="button" tabindex="0" aria-label="Bed and room cleanup">
+      <!-- Headboard -->
+      <rect x="86" y="188" width="12" height="68" rx="3" fill="#4f2042"/>
+      <rect x="212" y="206" width="10" height="50" rx="2" fill="#4f2042"/>
+      <!-- Mattress & rumpled sunset blanket -->
+      <rect x="92" y="212" width="122" height="32" rx="6" fill="#fff1e6"/>
+      <path d="M126 212 H210 Q216 212 216 220 V244 H122 Q118 228 126 212 Z" fill="${done.clean ? "#2dd4bf" : "#ff4fa3"}"/>
+      <ellipse cx="110" cy="212" rx="16" ry="8" fill="#ffd95a"/>
+      <!-- Bed frame -->
+      <rect x="88" y="242" width="132" height="12" rx="3" fill="#3a1639"/>
+      ${!done.clean ? `<text x="168" y="236" text-anchor="middle" fill="#ffe66d" font-size="14">🧦</text>` : ""}
+      ${chipTag(154, 196, done.clean ? "BED ✓" : "BED", "#190c30", done.clean ? "#34d399" : "#ff4fa3")}
+    </g>
+
+    <!-- STOVE & PRESSURE COOKER (Tiffin & Parallel Cooking) -->
+    <g class="room-hotspot ${done.tiffin && riceStatus !== "ready" ? "done" : ""}" data-spot="stove" role="button" tabindex="0" aria-label="Stove and pressure cooker">
+      <rect x="92" y="142" width="90" height="42" rx="5" fill="#2d1d46" stroke="#ff8c3b" stroke-width="2"/>
+      <rect x="98" y="146" width="78" height="8" rx="2" fill="#5b3b7c"/>
+      <!-- Gas stove -->
+      <rect x="112" y="138" width="46" height="8" rx="2" fill="#cbd5e1"/>
+      ${
+        riceStatus === "cooking" || riceStatus === "ready"
+          ? `<path d="M125 138 q3 -8 6 0 q3 -8 6 0 q3 -8 6 0" fill="#38bdf8"/>`
+          : ""
+      }
+      <!-- Steel pressure cooker -->
+      <rect x="118" y="114" width="34" height="24" rx="6" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
+      <rect x="151" y="120" width="15" height="5" rx="2" fill="#1e1033"/>
+      <rect x="131" y="106" width="8" height="8" rx="2" fill="#334155"/>
+      ${
+        riceStatus === "cooking"
+          ? `<circle class="steam-puff" cx="135" cy="100" r="5" fill="#fff" opacity="0.75"/>
+             <circle class="steam-puff delay" cx="141" cy="96" r="4" fill="#fff" opacity="0.65"/>`
+          : riceStatus === "ready"
+            ? `<circle cx="135" cy="118" r="24" fill="none" stroke="#34d399" stroke-width="3" class="clue-sparkle"/>
+               <circle class="steam-puff" cx="135" cy="96" r="6" fill="#a7f3d0" opacity="0.9"/>`
+            : riceStatus === "burnt"
+              ? `<circle class="steam-puff" cx="135" cy="96" r="9" fill="#1f2937" opacity="0.85"/>
+                 <circle class="steam-puff delay" cx="145" cy="92" r="7" fill="#ef4444" opacity="0.7"/>`
+              : ""
+      }
+      ${chipTag(
+        136,
+        170,
+        riceStatus === "ready"
+          ? "COLLECT!"
+          : riceStatus === "cooking"
+            ? "COOKING…"
+            : riceStatus === "burnt"
+              ? "BURNT!"
+              : done.tiffin
+                ? "TIFFIN ✓"
+                : "STOVE",
+        riceStatus === "ready" ? "#064e3b" : riceStatus === "burnt" ? "#450a0a" : "#190c30",
+        riceStatus === "ready" ? "#34d399" : riceStatus === "burnt" ? "#ff3b5c" : "#ff8c3b"
+      )}
+    </g>
+
+    <!-- STUDY DESK & BAG -->
+    <g class="room-hotspot ${done.dress ? "done" : ""}" data-spot="desk" role="button" tabindex="0" aria-label="Study desk, phone, and backpack">
+      <rect x="228" y="210" width="76" height="10" rx="3" fill="#b45309" stroke="#fcd34d" stroke-width="1.5"/>
+      <rect x="234" y="220" width="8" height="44" fill="#78350f"/>
+      <rect x="290" y="220" width="8" height="44" fill="#78350f"/>
+      <!-- Glowing phone -->
+      <rect x="236" y="198" width="14" height="12" rx="2" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+      <!-- Backpack -->
+      <rect x="260" y="182" width="32" height="28" rx="8" fill="#ff6b35" stroke="#ffe66d" stroke-width="1.8"/>
+      <rect x="266" y="194" width="20" height="10" rx="3" fill="#9a3412"/>
+      ${chipTag(266, 240, done.dress ? "BAG ✓" : "DESK", "#190c30", done.dress ? "#34d399" : "#ffd95a")}
+    </g>
+
+    <!-- DUSTBIN -->
+    <g class="room-hotspot ${done.garbage ? "done" : ""}" data-spot="dustbin" role="button" tabindex="0" aria-label="Dustbin and garbage bag">
+      <polygon points="274,292 296,292 292,324 278,324" fill="${deadlineHot ? "#ff3b5c" : "#334155"}" stroke="${deadlineHot ? "#ffd95a" : "#94a3b8"}" stroke-width="2"/>
+      <rect x="272" y="286" width="26" height="6" rx="2" fill="#cbd5e1"/>
+      ${deadlineHot ? `<circle cx="285" cy="285" r="18" fill="none" stroke="#ff4fa3" stroke-width="2.5" class="clue-sparkle"/>` : ""}
+      ${chipTag(285, 336, deadlineHot ? "VAN 9:45!" : done.garbage ? "BIN ✓" : "BIN", deadlineHot ? "#4c0519" : "#190c30", deadlineHot ? "#ff4fa3" : done.garbage ? "#34d399" : "#94a3b8")}
+    </g>
+
+    <!-- EXIT DOOR TO MOHALLA -->
+    <g class="room-hotspot" data-spot="door" role="button" tabindex="0" aria-label="Exit door to travel to college">
+      <rect x="304" y="96" width="52" height="162" rx="5" fill="#4c1d3d" stroke="#ff8c3b" stroke-width="3"/>
+      <rect x="311" y="106" width="38" height="62" rx="3" fill="#6b2149"/>
+      <rect x="311" y="178" width="38" height="68" rx="3" fill="#6b2149"/>
+      <!-- Neon street light leak under door -->
+      <rect x="306" y="256" width="48" height="5" fill="#ffd95a" opacity="0.85"/>
+      <circle cx="315" cy="172" r="4.5" fill="#ffd95a"/>
+      ${chipTag(330, 140, "LEAVE →", "#7c2d12", "#ffd95a", "#fff7d6")}
+    </g>
+
+    <!-- Animated Player Avatar Standing in Room -->
+    <g transform="translate(182, 260)" pointer-events="none">
+      <ellipse cx="0" cy="40" rx="18" ry="6" fill="#000" opacity="0.35"/>
+      <rect x="-10" y="18" width="8" height="22" rx="4" fill="#1e293b"/>
+      <rect x="2" y="18" width="8" height="22" rx="4" fill="#1e293b"/>
+      <rect x="-12" y="-6" width="24" height="26" rx="8" fill="#38bdf8"/>
+      <circle cx="0" cy="-20" r="14" fill="#e3ab7e"/>
+      <path d="M-14 -24 q14 -20 28 0 q-7 -8 -14 -8 q-7 0 -14 8" fill="#190d29"/>
+      ${
+        day.mood === "happy"
+          ? `<circle cx="-5" cy="-20" r="2" fill="#111"/><circle cx="5" cy="-20" r="2" fill="#111"/><path d="M-5 -13 q5 5 10 0" stroke="#471d29" stroke-width="2" fill="none"/>`
+          : day.mood === "panicked"
+            ? `<circle cx="-5" cy="-21" r="3" fill="#fff"/><circle cx="-5" cy="-21" r="1.4" fill="#111"/><circle cx="5" cy="-21" r="3" fill="#fff"/><circle cx="5" cy="-21" r="1.4" fill="#111"/><ellipse cx="0" cy="-12" rx="4" ry="3.5" fill="#3a0d1c"/>`
+            : `<path d="M-8 -20 h6" stroke="#111" stroke-width="2" stroke-linecap="round"/><path d="M2 -20 h6" stroke="#111" stroke-width="2" stroke-linecap="round"/><ellipse cx="0" cy="-13" rx="3" ry="3" fill="#471d29"/>`
+      }
+    </g>
+
+    <!-- Clue Sparkle Indicator -->
+    ${clueSpot === "desk" ? sparkle(245, 190, "CLUE") : ""}
+    ${clueSpot === "bed" ? sparkle(185, 224, "CLUE") : ""}
+    ${clueSpot === "bathroom" ? sparkle(54, 150, "CLUE") : ""}
+    ${clueSpot === "stove" ? sparkle(164, 114, "CLUE") : ""}
+  </svg>`;
+}
+
+export function renderTravelSceneSvg(travelOption) {
+  const ride = travelOption?.icon || "🚌";
+  const speedClass = travelOption?.id === "scooty" ? "2.1s" : travelOption?.id === "auto" ? "2.8s" : "3.7s";
+
+  const midBuildings = `
+    <g fill="#2d1045">
+      <rect x="0" y="96" width="54" height="120"/><rect x="58" y="70" width="46" height="146"/>
+      <rect x="108" y="110" width="60" height="106"/><rect x="172" y="64" width="58" height="152"/>
+      <rect x="234" y="88" width="52" height="128"/><rect x="290" y="78" width="70" height="138"/>
+    </g>
+    <g fill="#ffd95a" opacity="0.72">
+      <rect x="12" y="114" width="10" height="12"/><rect x="30" y="114" width="10" height="12"/>
+      <rect x="70" y="90" width="10" height="12"/><rect x="184" y="86" width="12" height="14"/>
+      <rect x="206" y="86" width="12" height="14"/><rect x="306" y="98" width="12" height="14"/>
+    </g>`;
+
+  const frontShops = `
+    <g>
+      <rect x="8" y="138" width="78" height="72" fill="#230d38" stroke="#2dd4bf" stroke-width="2"/>
+      <rect x="8" y="138" width="78" height="18" fill="#0f766e"/>
+      <text x="47" y="151" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">CHAI STALL</text>
+      <rect x="102" y="148" width="72" height="62" fill="#2c103b" stroke="#ff8c3b" stroke-width="2"/>
+      <rect x="102" y="148" width="72" height="18" fill="#c2410c"/>
+      <text x="138" y="161" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">SHARMA MART</text>
+      <rect x="192" y="140" width="66" height="70" fill="#1e0b31" stroke="#ff4fa3" stroke-width="2"/>
+      <rect x="192" y="140" width="66" height="18" fill="#9d174d"/>
+      <text x="225" y="153" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">XEROX</text>
+      <text x="284" y="206" font-size="26">🐕</text>
+      <rect x="316" y="102" width="6" height="108" fill="#140924"/>
+      <circle cx="319" cy="100" r="8" fill="#ffd95a"/>
+    </g>`;
+
+  return `
+  <div class="travel-stage">
+    <svg viewBox="0 0 360 280" width="100%" height="100%" style="position:absolute;inset:0" aria-hidden="true">
+      <defs>
+        <linearGradient id="trSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#190a32"/>
+          <stop offset="56%" stop-color="#892865"/>
+          <stop offset="100%" stop-color="#ff8c3b"/>
+        </linearGradient>
+      </defs>
+      <rect width="360" height="280" fill="url(#trSky)"/>
+      <circle cx="235" cy="112" r="56" fill="#ffd95a" opacity="0.88"/>
+      <rect x="0" y="210" width="360" height="70" fill="#170b2b"/>
+      <line x1="0" y1="210" x2="360" y2="210" stroke="#2dd4bf" stroke-width="3"/>
+      <line x1="0" y1="246" x2="360" y2="246" stroke="#ffd95a" stroke-width="3" stroke-dasharray="24 16"/>
+    </svg>
+
+    <div class="parallax-track mid">
+      <svg viewBox="0 0 360 280" width="50%" height="100%" aria-hidden="true">${midBuildings}</svg>
+      <svg viewBox="0 0 360 280" width="50%" height="100%" aria-hidden="true">${midBuildings}</svg>
+    </div>
+
+    <div class="parallax-track front" style="animation-duration:${speedClass}">
+      <svg viewBox="0 0 360 280" width="50%" height="100%" aria-hidden="true">${frontShops}</svg>
+      <svg viewBox="0 0 360 280" width="50%" height="100%" aria-hidden="true">${frontShops}</svg>
+    </div>
+
+    <div class="rider-layer" style="font-size:3.8rem;transform:scaleX(-1)" aria-hidden="true">${ride}</div>
+  </div>`;
+}

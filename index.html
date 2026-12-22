@@ -2,81 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
       name="description"
-      content="Snooze Criminal — Who is ruining your mornings? A mobile-first morning-rush game about time, energy, and choices."
+      content="Snooze Criminal — Who is ruining your mornings? Race through chores, reach college by 11, and solve the mystery in Neon Mohalla."
     />
+    <meta name="theme-color" content="#1a0e33" />
     <title>Snooze Criminal</title>
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d1135'/%3E%3Ccircle cx='32' cy='34' r='19' fill='%23ff6b35' stroke='%23ffe66d' stroke-width='4'/%3E%3Cpath d='M32 22v12l8 6' stroke='%231d1135' stroke-width='4' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
     />
-    <style>
-      :root {
-        --bg-night: #1a1033;
-        --bg-dusk: #3a1c5a;
-        --neon-pink: #ff4fa3;
-        --sunset-orange: #ff7b3b;
-        --mohalla-teal: #2dd4bf;
-        --text-light: #fff6ea;
-        --text-muted: #d8c8f0;
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }
-
-      html,
-      body {
-        margin: 0;
-        min-height: 100svh;
-        background: linear-gradient(180deg, var(--bg-night) 0%, var(--bg-dusk) 65%, #5c2751 100%);
-        color: var(--text-light);
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      }
-
-      main {
-        min-height: 100svh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-        text-align: center;
-      }
-
-      h1 {
-        margin: 0 0 0.5rem;
-        font-size: clamp(2rem, 9vw, 3.25rem);
-        letter-spacing: 0.04em;
-        color: var(--sunset-orange);
-        text-shadow: 0 3px 0 var(--neon-pink);
-      }
-
-      p {
-        margin: 0.25rem 0;
-        max-width: 32ch;
-        line-height: 1.45;
-        color: var(--text-muted);
-      }
-
-      .status {
-        margin-top: 1rem;
-        font-size: 0.875rem;
-        color: var(--mohalla-teal);
-      }
-    </style>
+    <link rel="stylesheet" href="./src/ui/styles.css" />
   </head>
   <body>
-    <main id="app">
-      <h1>Snooze Criminal</h1>
-      <p>Who is ruining your mornings?</p>
-      <p class="status" id="boot-status">Initializing ES modules…</p>
-    </main>
+    <main id="app" aria-live="polite"></main>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>
