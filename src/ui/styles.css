@@ -454,6 +454,117 @@ button:focus-visible {
 .risk-text { color: #ff7a92; }
 .safe-text { color: var(--success); }
 
+/* Playable 2.5D Commute Racer */
+.racer-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #140928;
+}
+
+.racer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: rgba(16, 8, 34, 0.94);
+  border-bottom: 1.5px solid rgba(255, 140, 59, 0.35);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.racer-stats-group {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.racer-canvas-box {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #120726;
+  overflow: hidden;
+}
+
+.racer-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  touch-action: none;
+}
+
+.racer-controls {
+  padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(20, 10, 40, 0.95) 0%, rgba(12, 6, 26, 0.99) 100%);
+  border-top: 2px solid rgba(255, 79, 163, 0.48);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.racer-pad-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.4fr 1fr 1fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.race-pad-btn {
+  min-height: 62px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--cream);
+  font-weight: 900;
+  font-size: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.race-pad-btn.active,
+.race-pad-btn:active {
+  transform: scale(0.94);
+  background: rgba(255, 217, 90, 0.28);
+  border-color: var(--sunset-gold);
+}
+
+.race-pad-btn.action {
+  border-color: rgba(45, 212, 191, 0.7);
+  background: rgba(45, 212, 191, 0.2);
+  color: #a7f3d0;
+  font-size: 0.78rem;
+}
+
+.race-pad-btn.gas {
+  border-color: rgba(255, 140, 59, 0.8);
+  background: rgba(255, 140, 59, 0.26);
+  color: #ffe8c2;
+  font-size: 0.8rem;
+}
+
+.racer-hint {
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
 .btn-gold {
   background: linear-gradient(135deg, #ffe169 0%, #ff9f1c 100%);
   color: #2c103b;

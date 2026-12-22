@@ -372,3 +372,28 @@ test("travel dodge saves 2 minutes and can flip a late arrival into an on-time w
   assert.equal(parsed.searchParams.get("seed"), "dodge-test");
   assert.equal(parsed.searchParams.get("beat"), "660");
 });
+
+test("walk option and 2.5D commute bonus work cleanly without double apply", () => {
+  const s = makeSession({ seed: "commute-test" });
+  s.startDay(2); // Day 3
+  s.setGuessArrival(660);
+  const walkOpt = s.getTravelOptions().find((o) => o.id === "walk");
+  assert.ok(walkOpt);
+  assert.equal(walkOpt.cost, 0);
+  assert.equal(walkOpt.selectable, true);
+  assert.equal(walkOpt.physics.actionLabel, "RUN");
+
+  s.tickIdle(47); // 10:17 AM (617)
+  s.selectTravel("walk"); // +48m => 11:05 AM (665, late!)
+  while (s.getSnapshot().day.activeEvent) {
+    const ev = s.getSnapshot().day.activeEvent;
+    s.chooseEventOption(ev.id, ev.choices[0].id);
+  }
+  assert.equal(s.getSnapshot().day.report.onTime, false);
+
+  const bonus = s.applyCommuteBonus({ savedMinutes: 5, hits: 0, boosts: 3 });
+  assert.equal(bonus.ok, true);
+  assert.equal(s.getSnapshot().day.report.arrivalMin, 660);
+  assert.equal(s.getSnapshot().day.report.onTime, true);
+  assert.equal(s.applyCommuteBonus({ savedMinutes: 5 }).ok, false);
+});

@@ -8,6 +8,7 @@ import { formatTime } from "../engine/clock.js";
 import { loadSave, persistSave, clearSave } from "../engine/save.js";
 import { createSoundEngine } from "./sound.js";
 import { generateReportPosterBlob, triggerDownload } from "./shareCard.js";
+import { createCommuteRacer } from "./commuteRacer.js";
 import {
   renderCaseBoardSvg,
   renderMiniMapSvg,
@@ -59,6 +60,9 @@ export function mountApp(root) {
   let actionBusy = false;
   let clockTimer = null;
   let travelTimer = null;
+  let commuteRacer = null;
+  let pendingTravelNextPhase = null;
+  let commuteHud = { remaining: 0, speedKmh: 0, savedMinutes: 0, boostEnergy: 100, hits: 0 };
   let previousRiceStatus = "idle";
   let previousWaterStatus = "waiting";
   let urgentBannerShown = false;
@@ -151,6 +155,10 @@ export function mountApp(root) {
     if (travelTimer) {
       clearInterval(travelTimer);
       travelTimer = null;
+    }
+    if (commuteRacer) {
+      commuteRacer.destroy();
+      commuteRacer = null;
     }
   }
 
@@ -858,29 +866,46 @@ export function mountApp(root) {
   }
 
   function renderTravelAnimScreen(snap) {
-    const dodgeHtml = activeTravelDodge
-      ? activeTravelDodge.dodged
-        ? `<div class="dodge-saved-pill">💨 DODGED! -${activeTravelDodge.saveMinutes}m saved!</div>`
-        : `<button class="dodge-overlay-btn" data-action="travel-dodge">${activeTravelDodge.icon} ${escapeHtml(activeTravelDodge.label)}<br/><span style="font-size:0.72rem">TAP TO DODGE (-${activeTravelDodge.saveMinutes}m)</span></button>`
-      : "";
+    const ph = travelOptionActive?.physics || { actionIcon: "⚡", actionLabel: "BOOST" };
     return `
       <section class="screen">
         ${renderHud(snap)}
-        <div style="padding:14px 16px;text-align:center">
-          <span class="mission-card-badge">ON THE MOVE</span>
-          <h2 class="modal-title" style="margin-top:6px">${travelOptionActive?.icon || "🚌"} ${escapeHtml(travelOptionActive?.name || "Commuting")}</h2>
-        </div>
-        <div style="position:relative">
-          ${renderTravelSceneSvg(travelOptionActive)}
-          ${dodgeHtml}
-        </div>
-        <div style="padding:18px 16px;display:flex;flex-direction:column;gap:10px">
-          <div class="progress-track">
-            <div class="progress-fill" id="travel-progress-fill" style="width:${Math.round(travelProgress * 100)}%"></div>
+        <div class="racer-wrap">
+          <div class="racer-topbar">
+            <div class="racer-stats-group">
+              <span>${travelOptionActive?.icon || "🛵"} ${escapeHtml(travelOptionActive?.name || "Ride")}</span>
+              <span id="racer-dist" style="color:var(--mohalla-teal)">${commuteHud.remaining}m</span>
+              <span id="racer-speed" style="color:var(--sunset-gold)">${commuteHud.speedKmh} km/h</span>
+              <span id="racer-saved" style="color:var(--success)">-${commuteHud.savedMinutes}m</span>
+            </div>
+            <button class="btn btn-ghost" style="padding:4px 10px;min-height:44px;font-size:0.74rem" data-action="skip-racer">Skip →</button>
           </div>
-          <p class="modal-sub" style="text-align:center">Tap street hazards to dodge & shave 2 minutes off your arrival!</p>
+
+          <div class="racer-canvas-box">
+            <canvas id="commute-canvas" class="racer-canvas" aria-label="Interactive commute road"></canvas>
+            ${pendingTravelNextPhase === null && snap.day?.activeEvent ? renderRoomOverlay(snap) : ""}
+          </div>
+
+          <div class="racer-controls">
+            <div class="progress-track" style="height:8px">
+              <div class="progress-fill" id="racer-boost-fill" style="width:${commuteHud.boostEnergy}%"></div>
+            </div>
+            <div class="racer-pad-row">
+              <button class="race-pad-btn" data-race-input="left" aria-label="Steer left">◀</button>
+              <button class="race-pad-btn" data-race-input="right" aria-label="Steer right">▶</button>
+              <div></div>
+              <button class="race-pad-btn action" data-race-input="action" aria-label="${escapeHtml(ph.actionLabel)}">
+                <span style="font-size:1.15rem">${ph.actionIcon}</span>
+                <span>${escapeHtml(ph.actionLabel)}</span>
+              </button>
+              <button class="race-pad-btn gas" data-race-input="gas" aria-label="Accelerate">
+                <span style="font-size:1.1rem">▲</span>
+                <span>GAS</span>
+              </button>
+            </div>
+            <div class="racer-hint">Phone: Hold pads • PC: ←/→ or A/D • W gas • Space ${escapeHtml(ph.actionLabel)}</div>
+          </div>
         </div>
-        ${snap.day?.activeEvent ? renderRoomOverlay(snap) : ""}
       </section>`;
   }
 
@@ -1218,44 +1243,102 @@ export function mountApp(root) {
     ensureClockTimer();
   }
 
+  function bindRacerControls() {
+    const padBtns = root.querySelectorAll("[data-race-input]");
+    for (const btn of padBtns) {
+      const key = btn.dataset.raceInput;
+      const press = (e) => {
+        e.preventDefault();
+        sound.unlock();
+        btn.classList.add("active");
+        commuteRacer?.setInput(key, true);
+      };
+      const release = (e) => {
+        e.preventDefault();
+        btn.classList.remove("active");
+        commuteRacer?.setInput(key, false);
+      };
+      btn.addEventListener("pointerdown", press);
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointercancel", release);
+      btn.addEventListener("pointerleave", release);
+    }
+  }
+
+  function finishCommuteRace(stats) {
+    if (commuteRacer) {
+      commuteRacer.destroy();
+      commuteRacer = null;
+    }
+    if (session && stats) {
+      const res = session.applyCommuteBonus({
+        savedMinutes: stats.savedMinutes ?? 0,
+        hits: stats.hits ?? 0,
+        boosts: stats.boosts ?? 0,
+      });
+      if (res.ok && res.savedMinutes > 0) {
+        sound.sfx.bonus();
+        addToast(`SMOOTH RIDE! Saved ${res.savedMinutes}m!`, "good");
+      }
+    }
+    const nextPhase = pendingTravelNextPhase;
+    pendingTravelNextPhase = null;
+    if (nextPhase === "travel_event") {
+      render();
+    } else if (nextPhase === "accusation") {
+      uiScreen = "accusation";
+      render();
+    } else {
+      saveProgress();
+      sound.sfx.stamp();
+      if (session.getSnapshot().day.report?.onTime) sound.sfx.fanfare();
+      uiScreen = "report";
+      render();
+    }
+  }
+
   function runTravelAnimation(travelOpt, nextPhase) {
+    stopTimers();
     travelOptionActive = travelOpt;
-    travelProgress = 0;
-    const hazards = CONFIG.travelDodges || [];
-    activeTravelDodge = hazards.length
-      ? { ...hazards[Math.floor(Math.random() * hazards.length)], dodged: false }
-      : null;
+    pendingTravelNextPhase = nextPhase;
+    commuteHud = {
+      remaining: travelOpt?.physics?.distance ?? 1100,
+      speedKmh: 0,
+      savedMinutes: 0,
+      boostEnergy: 100,
+      hits: 0,
+    };
     uiScreen = "travel_anim";
     render();
     sound.sfx.horn();
 
-    if (travelTimer) clearInterval(travelTimer);
-    const start = Date.now();
-    const duration = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 900 : 2800;
+    const canvas = root.querySelector("#commute-canvas");
+    if (!canvas) {
+      finishCommuteRace({ savedMinutes: 0, hits: 0, boosts: 0 });
+      return;
+    }
 
-    travelTimer = setInterval(() => {
-      const elapsed = Date.now() - start;
-      travelProgress = Math.min(1, elapsed / duration);
-      const fill = root.querySelector("#travel-progress-fill");
-      if (fill) fill.style.width = `${Math.round(travelProgress * 100)}%`;
-
-      if (travelProgress >= 1) {
-        clearInterval(travelTimer);
-        travelTimer = null;
-        if (nextPhase === "travel_event") {
-          render(); // Shows active travel event modal over travel screen
-        } else if (nextPhase === "accusation") {
-          uiScreen = "accusation";
-          render();
-        } else {
-          saveProgress();
-          sound.sfx.stamp();
-          if (session.getSnapshot().day.report?.onTime) sound.sfx.fanfare();
-          uiScreen = "report";
-          render();
-        }
-      }
-    }, 60);
+    commuteRacer = createCommuteRacer({
+      canvas,
+      travelOption: travelOpt,
+      hazards: CONFIG.commuteHazards || [],
+      onEventSfx: (name) => {
+        if (sound.sfx[name]) sound.sfx[name]();
+      },
+      onHudUpdate: (hud) => {
+        commuteHud = hud;
+        const dEl = root.querySelector("#racer-dist");
+        const sEl = root.querySelector("#racer-speed");
+        const mEl = root.querySelector("#racer-saved");
+        const bEl = root.querySelector("#racer-boost-fill");
+        if (dEl) dEl.textContent = `${hud.remaining}m`;
+        if (sEl) sEl.textContent = `${hud.speedKmh} km/h`;
+        if (mEl) mEl.textContent = `-${hud.savedMinutes}m`;
+        if (bEl) bEl.style.width = `${hud.boostEnergy}%`;
+      },
+      onComplete: finishCommuteRace,
+    });
+    bindRacerControls();
   }
 
   function handleSpotClick(spot) {
@@ -1347,6 +1430,14 @@ export function mountApp(root) {
           seed: ch.seed,
           challengeTargetMin: ch.targetMin,
         });
+        break;
+      }
+      case "skip-racer": {
+        if (commuteRacer) {
+          commuteRacer.skip();
+        } else {
+          finishCommuteRace({ savedMinutes: 0, hits: 0, boosts: 0 });
+        }
         break;
       }
       case "travel-dodge": {

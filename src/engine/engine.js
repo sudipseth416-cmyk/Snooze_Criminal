@@ -795,6 +795,46 @@ export function createGameSession({
     return { ok: true, savedMinutes: shaved, clockMin: dayState.clockMin };
   }
 
+  function applyCommuteBonus({ savedMinutes = 0, hits = 0, boosts = 0 } = {}) {
+    if (!dayState) return { ok: false, reason: "No active day" };
+    if (dayState.commuteApplied) return { ok: false, reason: "Commute bonus already applied" };
+    dayState.commuteApplied = true;
+    const shaved = Math.max(0, Math.min(6, Math.round(savedMinutes)));
+    if (shaved > 0) {
+      dayState.travelDodged = true;
+      dayState.clockMin = Math.max(config.startTimeMin, dayState.clockMin - shaved);
+      if (dayState.arrivalMin !== null) {
+        dayState.arrivalMin = Math.max(config.startTimeMin, dayState.arrivalMin - shaved);
+      }
+      dayState.scoreDelta += shaved * 8 + boosts * 5;
+      bumpCombo();
+      pushLog(`SMOOTH COMMUTE! Shaved ${shaved}m off your arrival!`, "good");
+    } else if (hits >= 3) {
+      dayState.scoreDelta -= 8;
+      pushLog(`Bumpy ride (${hits} bumps) — still made it!`, "warn");
+    }
+
+    if (dayState.phase === "report" || dayState.rewardsGranted) {
+      const prevCoins = dayState.report?.coinsEarned ?? 0;
+      const round = getRound(dayState.dayIndex);
+      const nextReport = calculateReport({ dayState, round, config, titles, totalClues });
+      if (dayState.rewardsGranted && !judgeMode) {
+        save.coins += nextReport.coinsEarned - prevCoins;
+        save.attendancePct = nextReport.attendanceAfter;
+        save.bestScore = Math.max(save.bestScore, nextReport.score);
+        save.completedDays[round.id] = {
+          onTime: nextReport.onTime,
+          score: Math.max(save.completedDays[round.id]?.score ?? 0, nextReport.score),
+          title: nextReport.title.name,
+          arrivalLabel: nextReport.arrivalLabel,
+          medal: nextReport.medal.id,
+        };
+      }
+      dayState.report = nextReport;
+    }
+    return { ok: true, savedMinutes: shaved, hits, boosts, clockMin: dayState.clockMin };
+  }
+
   function buyShopItem(itemId) {
     const item = config.shopItems.find((i) => i.id === itemId);
     if (!item) return { ok: false, reason: `Unknown shop item: ${itemId}` };
@@ -833,6 +873,7 @@ export function createGameSession({
     submitAccusation,
     triggerSecretEnding,
     applyTravelDodge,
+    applyCommuteBonus,
     buyShopItem,
     getTravelOptions,
     getSnapshot,
