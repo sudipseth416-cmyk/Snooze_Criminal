@@ -8,7 +8,7 @@ export function createCommuteRacer({ canvas, travelOption, hazards = [], onHudUp
   const physics = travelOption?.physics || { topSpeed: 120, boostSpeed: 165, accel: 120, handling: 1.9, actionLabel: "BOOST", actionIcon: "⚡", actionType: "boost", distance: 1100, accent: "#2dd4bf" };
   const reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const vid = String(travelOption?.id || "").toLowerCase();
-  const kind = vid.includes("bus") ? "bus" : vid.includes("auto") ? "auto" : vid.includes("cycle") || vid.includes("bike") ? "cycle" : vid.includes("scoot") ? "scooty" : "auto";
+  const kind = vid.includes("walk") || vid.includes("run") ? "walk" : vid.includes("bus") ? "bus" : vid.includes("auto") ? "auto" : vid.includes("cycle") || vid.includes("bike") ? "cycle" : vid.includes("scoot") ? "scooty" : "auto";
   const targetDistance = physics.distance;
 
   const H = 360, HORIZON = 148, VIEW = 220;
@@ -141,8 +141,20 @@ export function createCommuteRacer({ canvas, travelOption, hazards = [], onHudUp
   function gloss(x, y, w, h) { ctx.fillStyle = "rgba(255,255,255,0.16)"; rr(x, y, w, h, 4); ctx.fill(); }
 
   function drawVehicle(k, brake, wob, color) {
-    shadow(k === "bus" ? 40 : k === "cycle" || k === "bike" ? 18 : 30);
-    if (k === "bus") {
+    shadow(k === "bus" ? 40 : k === "walk" ? 16 : k === "cycle" || k === "bike" ? 18 : 30);
+    if (k === "walk") {
+      const ph = distance * 0.32, sw = Math.sin(ph) * 7;
+      ctx.fillStyle = "#1c274a"; rr(-9, -26 + Math.max(0, sw) * 0.3, 7, 26 - Math.max(0, sw) * 0.3, 3); ctx.fill(); rr(2, -26 + Math.max(0, -sw) * 0.3, 7, 26 - Math.max(0, -sw) * 0.3, 3); ctx.fill();
+      ctx.fillStyle = "#f8fafc"; rr(-10, -3 - Math.max(0, sw), 9, 5, 2); ctx.fill(); rr(1, -3 - Math.max(0, -sw), 9, 5, 2); ctx.fill();
+      ctx.fillStyle = "#2aa6e0"; ctx.save(); ctx.translate(-14, -50); ctx.rotate(sw * 0.05); rr(-3, 0, 6, 22, 3); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(14, -50); ctx.rotate(-sw * 0.05); rr(-3, 0, 6, 22, 3); ctx.fill(); ctx.restore();
+      ctx.fillStyle = "#38bdf8"; rr(-12, -56, 24, 32, 9); ctx.fill();
+      ctx.fillStyle = "#ff6b35"; rr(-12, -54, 24, 26, 7); ctx.fill();
+      ctx.strokeStyle = "#ffe66d"; ctx.lineWidth = 1.5; rr(-12, -54, 24, 26, 7); ctx.stroke();
+      ctx.fillStyle = "#9a3412"; rr(-8, -46, 16, 9, 3); ctx.fill();
+      ctx.fillStyle = "#e3ab7e"; ctx.beginPath(); ctx.arc(0, -63, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#190d29"; ctx.beginPath(); ctx.arc(0, -65, 8.4, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+    } else if (k === "bus") {
       ctx.fillStyle = "#16161a"; rr(-34, -12, 14, 16, 3); ctx.fill(); rr(20, -12, 14, 16, 3); ctx.fill();
       ctx.fillStyle = color || "#e8402a"; rr(-38, -70, 76, 62, 6); ctx.fill();
       ctx.fillStyle = "#f4f4f0"; ctx.fillRect(-38, -40, 76, 8);
@@ -163,13 +175,22 @@ export function createCommuteRacer({ canvas, travelOption, hazards = [], onHudUp
       ctx.restore();
     } else if (k === "scooty" || k === "bike") {
       ctx.save(); ctx.rotate(wob * 0.5);
-      wheel(0, -10, 10);
-      ctx.fillStyle = color || "#e23b78"; rr(-14, -36, 28, 24, 8); ctx.fill();
-      ctx.fillStyle = "#2a6fdb"; rr(-12, -62, 24, 28, 8); ctx.fill();
-      ctx.fillStyle = "#f1c27d"; ctx.beginPath(); ctx.arc(0, -70, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#f2c200"; ctx.beginPath(); ctx.arc(0, -72, 8, Math.PI, 0); ctx.fill();
-      ctx.fillStyle = "#d9d9df"; ctx.fillRect(-17, -56, 34, 3);
-      tail(-6, -30, 12, 5, brake);
+      ctx.fillStyle = "#16161a"; rr(-4.5, -20, 9, 20, 3); ctx.fill();
+      ctx.fillStyle = color || "#e23b78"; rr(-10, -30, 20, 12, 5); ctx.fill();
+      ctx.fillStyle = color || "#e23b78"; rr(-17, -48, 34, 24, 10); ctx.fill();
+      gloss(-14, -46, 28, 7);
+      ctx.fillStyle = "#222"; rr(-14, -52, 28, 8, 4); ctx.fill();
+      tail(-8, -40, 16, 5, brake);
+      ctx.fillStyle = "#fff"; rr(-6, -34, 12, 5, 1); ctx.fill();
+      ctx.fillStyle = "#2a6fdb"; rr(-12, -80, 24, 30, 9); ctx.fill();
+      ctx.fillStyle = "#ff6b35"; rr(-10, -76, 20, 20, 6); ctx.fill();
+      ctx.strokeStyle = "#ffe66d"; ctx.lineWidth = 1.2; rr(-10, -76, 20, 20, 6); ctx.stroke();
+      ctx.fillStyle = "#2a6fdb"; ctx.save(); ctx.translate(-12, -76); ctx.rotate(0.9); rr(-3, 0, 6, 20, 3); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(12, -76); ctx.rotate(-0.9); rr(-3, 0, 6, 20, 3); ctx.fill(); ctx.restore();
+      ctx.fillStyle = "#3b3b44"; ctx.fillRect(-24, -66, 48, 3);
+      ctx.fillStyle = "#cfd4dc"; ctx.beginPath(); ctx.arc(-25, -72, 4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(25, -72, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f2c200"; ctx.beginPath(); ctx.arc(0, -88, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.35)"; ctx.fillRect(-1.5, -97, 3, 12);
       ctx.restore();
     } else if (k === "car") {
       wheel(-21, -8, 8); wheel(21, -8, 8);
@@ -210,6 +231,19 @@ export function createCommuteRacer({ canvas, travelOption, hazards = [], onHudUp
     const id = String(ent.id || "").toLowerCase();
     if (id.includes("cow")) drawCow();
     else if (id.includes("dog") || id.includes("sheru")) drawDog();
+    else if (id.includes("pigeon")) {
+      const fl = Math.sin(distance * 0.4) * 5;
+      for (const [bx, by] of [[-18, -6], [4, -16], [20, -4]]) {
+        ctx.fillStyle = "#8b95a5"; ctx.beginPath(); ctx.ellipse(bx, by, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#6b7585"; ctx.beginPath(); ctx.moveTo(bx - 4, by); ctx.lineTo(bx - 14, by - 8 - fl); ctx.lineTo(bx + 2, by - 3); ctx.fill(); ctx.beginPath(); ctx.moveTo(bx + 4, by); ctx.lineTo(bx + 14, by - 8 + fl); ctx.lineTo(bx - 2, by - 3); ctx.fill();
+        ctx.fillStyle = "#4b5563"; ctx.beginPath(); ctx.arc(bx, by - 7, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    else if (id.includes("breaker")) {
+      ctx.fillStyle = "#f2c200"; rr(-34, -10, 68, 10, 4); ctx.fill();
+      ctx.fillStyle = "#111"; for (let i = -30; i < 30; i += 12) ctx.fillRect(i, -10, 6, 10);
+    }
+    else if (id.includes("auto")) drawVehicle("auto", false, 0, "#2d9d78");
     else if (id.includes("pothole") || id.includes("puddle")) { ctx.fillStyle = "#2b2b2f"; ctx.beginPath(); ctx.ellipse(0, -2, 26, 7, 0, 0, Math.PI * 2); ctx.fill(); }
     else { shadow(18); ctx.font = "40px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillStyle = "#000"; ctx.fillText(ent.icon || "⚠️", 0, 2); }
   }
