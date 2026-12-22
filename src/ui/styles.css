@@ -93,7 +93,10 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   position: relative;
-  animation: fadeInUp 260ms ease-out;
+}
+
+.screen.screen-enter {
+  animation: fadeInUp 220ms ease-out;
 }
 
 .screen-shake {

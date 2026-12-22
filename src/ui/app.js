@@ -61,6 +61,8 @@ export function mountApp(root) {
   let previousWaterStatus = "waiting";
   let returnScreenFromShop = "title";
   let returnScreenFromCaseBoard = "title";
+  let lastRenderedScreen = null;
+  let lastRoomVisualKey = "";
 
   function newSeed() {
     return `sc-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
@@ -75,25 +77,28 @@ export function mountApp(root) {
   function addToast(text, kind = "info") {
     const id = `${Date.now()}-${Math.random()}`;
     toastQueue = [...toastQueue.slice(-1), { id, text, kind }];
-    render();
+    updateToastsOnly();
     setTimeout(() => {
       toastQueue = toastQueue.filter((t) => t.id !== id);
       updateToastsOnly();
     }, 2400);
   }
 
+  function updateFloatPopsOnly() {
+    const layer = root.querySelector(".float-layer");
+    if (!layer) return;
+    layer.innerHTML = floatPops
+      .map((p) => `<div class="float-pop" style="left:${p.leftPct}%;top:${p.topPct}%">${escapeHtml(p.text)}</div>`)
+      .join("");
+  }
+
   function addFloatPop(text, leftPct = 50, topPct = 36) {
     const id = `${Date.now()}-${Math.random()}`;
     floatPops = [...floatPops.slice(-3), { id, text, leftPct, topPct }];
-    render();
+    updateFloatPopsOnly();
     setTimeout(() => {
       floatPops = floatPops.filter((p) => p.id !== id);
-      const layer = root.querySelector(".float-layer");
-      if (layer) {
-        layer.innerHTML = floatPops
-          .map((p) => `<div class="float-pop" style="left:${p.leftPct}%;top:${p.topPct}%">${escapeHtml(p.text)}</div>`)
-          .join("");
-      }
+      updateFloatPopsOnly();
     }, 950);
   }
 
@@ -112,6 +117,89 @@ export function mountApp(root) {
     if (travelTimer) {
       clearInterval(travelTimer);
       travelTimer = null;
+    }
+  }
+
+  function getRoomVisualKey(snap) {
+    const d = snap.day;
+    if (!d) return "";
+    return [
+      d.roundId,
+      d.rice?.status,
+      d.waterWindow?.status,
+      d.deadlineTask?.missed ? "1" : "0",
+      d.clueCollected ? "1" : "0",
+      d.mood,
+      snap.urgent ? "1" : "0",
+      Object.keys(d.completedTasks || {}).sort().join(","),
+    ].join("|");
+  }
+
+  function buildAlertStripHtml(snap) {
+    const { day } = snap;
+    if (!day) return "";
+    const alerts = [];
+
+    if (day.rice.status === "cooking") {
+      alerts.push(`<span class="live-chip cooking">🍚 Ready ${escapeHtml(formatTime(day.rice.readyAtMin))}</span>`);
+    } else if (day.rice.status === "ready") {
+      alerts.push(`<button class="live-chip ready" style="min-height:30px;padding:3px 10px" data-action="collect-rice">🍚 COLLECT! (burns >${escapeHtml(formatTime(day.rice.burnAtMin))})</button>`);
+    } else if (day.rice.status === "burnt") {
+      alerts.push(`<span class="live-chip burnt">🔥 Rice Burnt!</span>`);
+    }
+
+    if (day.waterWindow && day.waterWindow.status !== "filled") {
+      if (day.waterWindow.status === "active") {
+        alerts.push(`<button class="live-chip water" style="min-height:30px;padding:3px 10px" data-action="fill-water">🚿 FILL BUCKET NOW!</button>`);
+      } else if (day.waterWindow.status === "waiting") {
+        alerts.push(`<span class="live-chip water">💧 Water ${escapeHtml(formatTime(day.waterWindow.windowStartMin))}–${escapeHtml(formatTime(day.waterWindow.windowEndMin))}</span>`);
+      }
+    }
+
+    if (day.deadlineTask && !day.deadlineTask.missed && !day.completedTasks[day.deadlineTask.taskId]) {
+      alerts.push(`<span class="live-chip deadline">🚛 Van leaves ${escapeHtml(formatTime(day.deadlineTask.deadlineMin))}</span>`);
+    }
+
+    if ((day.comboStreak ?? 0) >= 2) {
+      alerts.push(`<span class="live-chip combo">🔥 x${day.comboStreak} Flow!</span>`);
+    }
+
+    return alerts.join("");
+  }
+
+  function updateRoomOnTick() {
+    if (!session || uiScreen !== "room") return;
+    const snap = session.getSnapshot();
+    const day = snap.day;
+    if (!day) return;
+
+    const nextKey = getRoomVisualKey(snap);
+    if (nextKey !== lastRoomVisualKey) {
+      render();
+      return;
+    }
+
+    // Update digital clock text & urgent class in-place (zero screen blink / DOM rebuild!)
+    const clockEl = root.querySelector(".hud-clock");
+    if (clockEl) clockEl.textContent = snap.clockLabel;
+
+    const clockWrap = root.querySelector(".hud-clock-wrap");
+    if (clockWrap) clockWrap.classList.toggle("urgent", Boolean(snap.urgent));
+
+    // Rotate analog wall clock hands smoothly in-place
+    const clockMin = Number.isFinite(day.clockMin) ? day.clockMin : 570;
+    const minAngle = ((clockMin % 60) / 60) * 360;
+    const hourAngle = (((clockMin / 60) % 12) / 12) * 360;
+    const hourHand = root.querySelector("#room-clock-hour");
+    const minHand = root.querySelector("#room-clock-min");
+    if (hourHand) hourHand.setAttribute("transform", `rotate(${hourAngle.toFixed(1)})`);
+    if (minHand) minHand.setAttribute("transform", `rotate(${minAngle.toFixed(1)})`);
+
+    // Update alert strip only if changed
+    const stripEl = root.querySelector(".alert-strip");
+    const nextStrip = buildAlertStripHtml(snap);
+    if (stripEl && stripEl.innerHTML !== nextStrip) {
+      stripEl.innerHTML = nextStrip;
     }
   }
 
@@ -139,7 +227,7 @@ export function mountApp(root) {
       const tick = session.tickIdle(1);
       if (tick.ok) {
         handleLiveAlerts();
-        render();
+        updateRoomOnTick();
       }
     }, CONFIG.realMsPerGameMin);
   }
@@ -461,38 +549,13 @@ export function mountApp(root) {
   function renderRoomScreen(snap) {
     const { day, round } = snap;
     const clue = day.clueId ? CLUES[day.clueId] : null;
-    const alerts = [];
-
-    if (day.rice.status === "cooking") {
-      alerts.push(`<span class="live-chip cooking">🍚 Ready ${escapeHtml(formatTime(day.rice.readyAtMin))}</span>`);
-    } else if (day.rice.status === "ready") {
-      alerts.push(`<button class="live-chip ready" style="min-height:30px;padding:3px 10px" data-action="collect-rice">🍚 COLLECT! (burns >${escapeHtml(formatTime(day.rice.burnAtMin))})</button>`);
-    } else if (day.rice.status === "burnt") {
-      alerts.push(`<span class="live-chip burnt">🔥 Rice Burnt!</span>`);
-    }
-
-    if (day.waterWindow && day.waterWindow.status !== "filled") {
-      if (day.waterWindow.status === "active") {
-        alerts.push(`<button class="live-chip water" style="min-height:30px;padding:3px 10px" data-action="fill-water">🚿 FILL BUCKET NOW!</button>`);
-      } else if (day.waterWindow.status === "waiting") {
-        alerts.push(`<span class="live-chip water">💧 Water ${escapeHtml(formatTime(day.waterWindow.windowStartMin))}–${escapeHtml(formatTime(day.waterWindow.windowEndMin))}</span>`);
-      }
-    }
-
-    if (day.deadlineTask && !day.deadlineTask.missed && !day.completedTasks[day.deadlineTask.taskId]) {
-      alerts.push(`<span class="live-chip deadline">🚛 Van leaves ${escapeHtml(formatTime(day.deadlineTask.deadlineMin))}</span>`);
-    }
-
-    if ((day.comboStreak ?? 0) >= 2) {
-      alerts.push(`<span class="live-chip combo">🔥 x${day.comboStreak} Flow!</span>`);
-    }
-
+    const alertHtml = buildAlertStripHtml(snap);
     const done = day.completedTasks;
 
     return `
       <section class="screen">
         ${renderHud(snap)}
-        ${alerts.length > 0 ? `<div class="alert-strip">${alerts.join("")}</div>` : ""}
+        ${alertHtml ? `<div class="alert-strip">${alertHtml}</div>` : ""}
 
         <div class="room-stage">
           ${renderRoomSvg({ day, round, clue })}
@@ -1011,6 +1074,14 @@ export function mountApp(root) {
     else if (uiScreen === "judge_select") html = renderJudgeSelectScreen();
 
     root.innerHTML = html;
+    const screenEl = root.querySelector(".screen");
+    if (screenEl && lastRenderedScreen !== uiScreen) {
+      screenEl.classList.add("screen-enter");
+      lastRenderedScreen = uiScreen;
+    }
+    if (uiScreen === "room") {
+      lastRoomVisualKey = getRoomVisualKey(snap);
+    }
     ensureClockTimer();
   }
 

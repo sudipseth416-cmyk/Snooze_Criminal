@@ -296,11 +296,11 @@ export function renderRoomSvg({ day, round, clue }) {
     </g>
 
     <!-- Live Analog Wall Clock synced to game minutes -->
-    <g transform="translate(103, 52)">
-      <circle r="16" fill="${isUrgent ? "#450a18" : "#fff6ea"}" stroke="${isUrgent ? "#ff3b5c" : "#ff8c3b"}" stroke-width="3"/>
+    <g id="room-analog-clock" transform="translate(103, 52)">
+      <circle id="room-clock-face" r="16" fill="${isUrgent ? "#450a18" : "#fff6ea"}" stroke="${isUrgent ? "#ff3b5c" : "#ff8c3b"}" stroke-width="3"/>
       <circle r="2" fill="${isUrgent ? "#fff" : "#1e1033"}"/>
-      <line x1="0" y1="0" x2="0" y2="-8" stroke="${isUrgent ? "#ffd95a" : "#1e1033"}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${hourAngle.toFixed(1)})"/>
-      <line x1="0" y1="0" x2="0" y2="-11.5" stroke="${isUrgent ? "#ff4fa3" : "#e11d48"}" stroke-width="1.8" stroke-linecap="round" transform="rotate(${minAngle.toFixed(1)})"/>
+      <line id="room-clock-hour" x1="0" y1="0" x2="0" y2="-8" stroke="${isUrgent ? "#ffd95a" : "#1e1033"}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${hourAngle.toFixed(1)})"/>
+      <line id="room-clock-min" x1="0" y1="0" x2="0" y2="-11.5" stroke="${isUrgent ? "#ff4fa3" : "#e11d48"}" stroke-width="1.8" stroke-linecap="round" transform="rotate(${minAngle.toFixed(1)})"/>
     </g>
 
     <!-- Mosaic Terrazzo Floor -->
