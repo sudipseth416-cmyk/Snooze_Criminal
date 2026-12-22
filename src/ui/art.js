@@ -1,3 +1,4 @@
+import { formatTime } from "../engine/clock.js";
 // Original inline SVG illustrations for "Neon Mohalla" visual style.
 // Zero external images, zero copyrighted characters or logos.
 
@@ -298,6 +299,9 @@ export function renderRoomSvg({ day, round, clue }) {
       <circle r="2" fill="${isUrgent ? "#fff" : "#1e1033"}"/>
       <line id="room-clock-hour" x1="0" y1="0" x2="0" y2="-8" stroke="${isUrgent ? "#ffd95a" : "#1e1033"}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${hourAngle.toFixed(1)})"/>
       <line id="room-clock-min" x1="0" y1="0" x2="0" y2="-11.5" stroke="${isUrgent ? "#ff4fa3" : "#e11d48"}" stroke-width="1.8" stroke-linecap="round" transform="rotate(${minAngle.toFixed(1)})"/>
+      <!-- Digital readout under the dial -->
+      <rect x="-24" y="21" width="48" height="15" rx="4" fill="#0f0a20" stroke="${isUrgent ? "#ff3b5c" : "#ff8c3b"}" stroke-width="1.5" id="room-clock-digital-box"/>
+      <text id="room-clock-digital" y="31.5" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="900" fill="${isUrgent ? "#ff8fa3" : "#5eead4"}">${formatTime(clockMin)}</text>
     </g>
 
     <!-- Mosaic Terrazzo Floor -->
@@ -321,7 +325,7 @@ export function renderRoomSvg({ day, round, clue }) {
     </g>
 
     <!-- Framed Retro Poster -->
-    <g transform="translate(88, 66)">
+    <g transform="translate(84, 94)">
       <rect width="30" height="40" rx="3" fill="#1e0f38" stroke="#ffd95a" stroke-width="2"/>
       <circle cx="15" cy="18" r="7" fill="#ff4fa3"/>
       <rect x="6" y="28" width="18" height="4" rx="2" fill="#2dd4bf"/>

@@ -236,6 +236,8 @@ export function mountApp(root) {
     const minHand = root.querySelector("#room-clock-min");
     if (hourHand) hourHand.setAttribute("transform", `rotate(${hourAngle.toFixed(1)})`);
     if (minHand) minHand.setAttribute("transform", `rotate(${minAngle.toFixed(1)})`);
+    const digital = root.querySelector("#room-clock-digital");
+    if (digital) digital.textContent = formatTime(clockMin);
 
     // Update alert strip only if changed
     const stripEl = root.querySelector(".alert-strip");

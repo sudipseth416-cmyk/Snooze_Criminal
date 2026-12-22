@@ -318,10 +318,11 @@ export function createCommuteRacer({ canvas, travelOption, hazards = [], onHudUp
     ctx.fillStyle = "#35495e"; ctx.fillRect(x - w * 0.34, y - h * 0.62, w * 0.68, h * 0.4);
     ctx.fillStyle = side < 0 ? "#d9534f" : "#2d9d78"; ctx.fillRect(x - w / 2, y - h * 0.72, w, h * 0.1);
   }
-  function drawLamp(x, y, s) {
+  function drawLamp(x, y, s, dir) {
+    // dir mirrors the arm only; sizes stay positive (ellipse throws on a negative radius).
     ctx.fillStyle = "#4b5563"; ctx.fillRect(x - s * 0.02, y - s * 0.9, s * 0.04, s * 0.9);
-    ctx.fillRect(x - s * 0.02, y - s * 0.9, s * 0.2, s * 0.03);
-    ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.ellipse(x + s * 0.18, y - s * 0.88, s * 0.06, s * 0.025, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(x - s * 0.02, y - s * 0.9, dir * s * 0.2, s * 0.03);
+    ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.ellipse(x + dir * s * 0.18, y - s * 0.88, s * 0.06, s * 0.025, 0, 0, Math.PI * 2); ctx.fill();
   }
   function drawBoard(x, y, s, h) {
     ctx.fillStyle = "#4b5563"; ctx.fillRect(x - s * 0.22, y - s * 0.55, s * 0.03, s * 0.55); ctx.fillRect(x + s * 0.19, y - s * 0.55, s * 0.03, s * 0.55);
@@ -348,7 +349,7 @@ export function createCommuteRacer({ canvas, travelOption, hazards = [], onHudUp
         const x = pr.cx - playerX * 0.44 * pr.w + side * pr.w * off;
         if (type === "tree") drawTree(x, pr.y, s);
         else if (type === "shop") drawShop(x, pr.y, s, ["#d8b88a", "#c9d6df", "#e3c4c0"][Math.floor(h * 30) % 3], side);
-        else if (type === "lamp") drawLamp(x, pr.y, s * (side < 0 ? 1 : -1) * 1);
+        else if (type === "lamp") drawLamp(x, pr.y, s, side < 0 ? 1 : -1);
         else if (type === "board") drawBoard(x, pr.y, s, h);
         else drawBush(x, pr.y, s);
       }
