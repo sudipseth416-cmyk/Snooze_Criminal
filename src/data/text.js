@@ -53,13 +53,59 @@ export const UI_TEXT = {
   accusationSubtitle: "Based on the clues you gathered, who is the Snooze Criminal?",
 };
 
-export function formatShareText({ dayName, title, guessLabel, actualLabel, outcome, cluesFound, totalClues }) {
+export const GAME_URL = "https://sudipseth416-cmyk.github.io/Snooze_Criminal/";
+
+export const STATUS_LINES = [
+  {
+    match: (r) => r.secretEnding,
+    text: "Checked the calendar, saw SUNDAY, and went right back to sleep. Pure Legend.",
+  },
+  {
+    match: (r) => r.stampKey === "gateShut",
+    text: "Rushed all the way to college for an exam… only to find a locked SUNDAY gate.",
+  },
+  {
+    match: (r) => r.riceStatus === "burnt",
+    text: "Tried multitasking rice & morning rush. The pressure cooker won Round 1.",
+  },
+  {
+    match: (r) => r.onTime && r.guessDiffMin !== null && r.guessDiffMin <= 5,
+    text: "Beat 11:00 AM AND predicted my exact arrival time. Mohalla time wizard!",
+  },
+  {
+    match: (r) => r.onTime && r.forgotId,
+    text: "Forgot my ID card, dodged the gate chaos, and still beat the bell!",
+  },
+  {
+    match: (r) => r.onTime,
+    text: "Survived the morning chaos and reached campus by 11:00 AM. Feeling unstoppable!",
+  },
+  {
+    match: (r) => r.lateMin >= 20,
+    text: "Lost badly to the snooze button today. Tomorrow morning, I want a rematch.",
+  },
+  {
+    match: () => true,
+    text: "Missed the 11:00 AM bell by minutes. My late-night self has explaining to do…",
+  },
+];
+
+export function getMorningStatus(report) {
+  const hit = STATUS_LINES.find((s) => s.match(report)) ?? STATUS_LINES[STATUS_LINES.length - 1];
+  return hit.text;
+}
+
+export function formatShareText({ dayName, title, guessLabel, actualLabel, outcome, cluesFound, totalClues, status, score, coinsEarned, gameUrl = GAME_URL }) {
   return [
-    `⏰ Snooze Criminal — ${dayName}`,
-    `Result: ${outcome}`,
+    `⏰ *Snooze Criminal — ${dayName}*`,
+    `Stamp: *${outcome}*`,
+    status ? `"${status}"` : null,
     `Guess: ${guessLabel} | Real: ${actualLabel}`,
-    `Title: ${title}`,
+    `Title: ${title} | Score: ${score ?? 0} | +₹${coinsEarned ?? 0}`,
     `Clues: ${cluesFound}/${totalClues}`,
-    `Who is ruining your mornings?`,
-  ].join("\n");
+    ``,
+    `Who is ruining your mornings? Play: ${gameUrl}`,
+  ]
+    .filter((line) => line !== null)
+    .join("\n");
 }

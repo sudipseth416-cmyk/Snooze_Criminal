@@ -8,6 +8,7 @@ import { createGameSession } from "../src/engine/engine.js";
 import { isOnTime, scaleTaskMinutes, formatTime } from "../src/engine/clock.js";
 import { loadSave, persistSave, clearSave, createDefaultSave } from "../src/engine/save.js";
 import { validateGameData } from "../src/engine/validate.js";
+import { getMorningStatus, formatShareText } from "../src/data/text.js";
 
 function makeSession(overrides = {}) {
   return createGameSession({
@@ -257,4 +258,28 @@ test("momentum streak, bonus objective, time breakdown, and coach tip populate r
   assert.ok(Array.isArray(report.timeBreakdown) && report.timeBreakdown.length > 0);
   assert.equal(typeof report.coachTip, "string");
   assert.equal(report.biggestTimeWaster.label.startsWith("Travel ("), false);
+});
+
+test("WhatsApp status and share caption are structured and spoiler-free", () => {
+  const onTimeStatus = getMorningStatus({ onTime: true, guessDiffMin: 3, riceStatus: "collected", lateMin: 0 });
+  assert.match(onTimeStatus, /11:00 AM/);
+
+  const burntStatus = getMorningStatus({ onTime: false, guessDiffMin: 15, riceStatus: "burnt", lateMin: 8 });
+  assert.match(burntStatus, /cooker/i);
+
+  const caption = formatShareText({
+    dayName: "Wednesday",
+    title: "Morning Survivor",
+    guessLabel: "10:50 AM",
+    actualLabel: "10:44 AM",
+    outcome: "REACHED!",
+    cluesFound: 1,
+    totalClues: 5,
+    status: onTimeStatus,
+    score: 169,
+    coinsEarned: 125,
+  });
+  assert.match(caption, /Snooze Criminal/);
+  assert.match(caption, /github\.io\/Snooze_Criminal/);
+  assert.doesNotMatch(caption, /late-night self/i);
 });

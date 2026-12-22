@@ -2,11 +2,12 @@ import { CONFIG } from "../data/config.js";
 import { ROUNDS } from "../data/rounds.js";
 import { CLUES, EXTRA_EVENTS, NIGHT_PREP_CHOICES, SUSPECTS } from "../data/events.js";
 import { TITLES } from "../data/titles.js";
-import { UI_TEXT, formatShareText } from "../data/text.js";
+import { UI_TEXT, formatShareText, getMorningStatus } from "../data/text.js";
 import { createGameSession } from "../engine/engine.js";
 import { formatTime } from "../engine/clock.js";
 import { loadSave, persistSave, clearSave } from "../engine/save.js";
 import { createSoundEngine } from "./sound.js";
+import { generateReportPosterBlob, triggerDownload } from "./shareCard.js";
 import {
   renderCaseBoardSvg,
   renderMiniMapSvg,
@@ -47,6 +48,7 @@ export function mountApp(root) {
   let calendarOpen = false;
   let clueModal = null;
   let shareFallbackText = null;
+  let shareModal = null; // { dataUrl, blob, filename, caption }
   let statusLine = "Tap any glowing object in the room!";
   let toastQueue = [];
   let floatPops = [];
@@ -282,6 +284,7 @@ export function mountApp(root) {
     calendarOpen = false;
     clueModal = null;
     shareFallbackText = null;
+    shareModal = null;
     nightPrepSelected = [];
     snoozeJumps = 0;
     snoozePos = { left: 50, top: 44 };
@@ -853,12 +856,27 @@ export function mountApp(root) {
     const r = snap.day.report;
     const stampText = UI_TEXT.reportStamps[r.stampKey] || UI_TEXT.reportStamps.reached;
     const isLastDay = snap.day.dayIndex >= ROUNDS.length - 1;
+    const statusLineText = getMorningStatus(r);
+    const cb = r.coinBreakdown || {};
+    const coinParts = [
+      cb.onTimeCoins ? `On-time ₹${cb.onTimeCoins}` : null,
+      cb.properChoreCoins ? `Chores ₹${cb.properChoreCoins}` : null,
+      cb.clueCoins ? `Clue ₹${cb.clueCoins}` : null,
+      cb.guessCoins ? `ETA ₹${cb.guessCoins}` : null,
+      cb.comboCoins ? `Flow ₹${cb.comboCoins}` : null,
+      cb.bonusCoins ? `Bonus ₹${cb.bonusCoins}` : null,
+    ].filter(Boolean);
 
     return `
       <section class="screen">
         ${renderHud(snap)}
         <div class="report-wrap">
           <div class="stamp-banner ${r.stampKey}">${escapeHtml(stampText)}</div>
+
+          <div class="status-quote-box">
+            <div class="tile-label" style="color:var(--mohalla-teal)">Today's Status</div>
+            <div class="status-quote-text">"${escapeHtml(statusLineText)}"</div>
+          </div>
 
           <div class="report-title-card">
             <div style="font-size:2.1rem;line-height:1">${r.title.icon}</div>
@@ -890,18 +908,19 @@ export function mountApp(root) {
             <div class="report-tile">
               <div class="tile-label">Coins Earned</div>
               <div class="tile-value gold">+₹${r.coinsEarned}</div>
+              ${coinParts.length ? `<div class="coin-breakdown-line">${escapeHtml(coinParts.join(" • "))}</div>` : ""}
             </div>
             <div class="report-tile">
-              <div class="tile-label">Score</div>
-              <div class="tile-value">${r.score}</div>
+              <div class="tile-label">Score & Flow</div>
+              <div class="tile-value">${r.score} <span style="font-size:0.78rem;color:var(--sunset-gold)">🔥x${r.maxComboStreak ?? 0}</span></div>
             </div>
           </div>
 
           <div class="panel-box">
-            <div class="tile-label">Biggest Time Waster</div>
+            <div class="tile-label">Time Report • Biggest Time Waster</div>
             <div style="font-weight:900;margin-top:3px">${escapeHtml(r.biggestTimeWaster.label)} (${r.biggestTimeWaster.minutes} min)</div>
-            <div class="modal-sub" style="margin-top:4px">
-              Lesson: <strong>${escapeHtml(r.lesson)}</strong> • Clues: ${r.cluesFoundTotal}/${r.totalClues} • Peak Flow: 🔥 x${r.maxComboStreak ?? 0}
+            <div class="modal-sub" style="margin-top:3px">
+              Lesson: <strong>${escapeHtml(r.lesson)}</strong> • Clues: ${r.cluesFoundTotal}/${r.totalClues}
             </div>
             ${
               r.timeBreakdown?.length
@@ -932,21 +951,12 @@ export function mountApp(root) {
           }
 
           ${r.coachTip ? `<div class="coach-tip-box">💡 <strong>Coach Tip:</strong> ${escapeHtml(r.coachTip)}</div>` : ""}
-
-          ${
-            shareFallbackText
-              ? `<div class="panel-box">
-                  <div class="modal-sub" style="margin-bottom:6px">${escapeHtml(UI_TEXT.shareFallbackHint)}</div>
-                  <textarea class="share-textarea" readonly>${escapeHtml(shareFallbackText)}</textarea>
-                </div>`
-              : ""
-          }
         </div>
 
         <footer class="report-footer">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button class="btn btn-teal" style="padding:10px 12px" data-action="share-report">📤 Share</button>
-            <button class="btn btn-gold" style="padding:10px 12px" data-action="open-shop">🛒 Shop</button>
+          <div style="display:grid;grid-template-columns:1.2fr 0.8fr;gap:8px">
+            <button class="btn btn-whatsapp" style="padding:10px 10px;font-size:0.88rem" data-action="share-report">🟢 WhatsApp Card</button>
+            <button class="btn btn-gold" style="padding:10px 10px;font-size:0.88rem" data-action="open-shop">🛒 Shop</button>
           </div>
           ${
             !isLastDay && !judgeMode
@@ -955,6 +965,35 @@ export function mountApp(root) {
           }
           <button class="btn btn-ghost" style="padding:9px 12px" data-action="go-title">⌂ Back to Title</button>
         </footer>
+
+        ${
+          shareModal
+            ? `<div class="modal-backdrop center" data-action="close-share-backdrop">
+                <div class="modal-card">
+                  <div class="modal-header" style="justify-content:space-between">
+                    <div>
+                      <h3 class="modal-title">Share Status Poster</h3>
+                      <p class="modal-sub">1080×1350 PNG — ready for WhatsApp & Status!</p>
+                    </div>
+                    <button class="icon-btn" data-action="close-share" aria-label="Close share modal">✕</button>
+                  </div>
+                  <img class="poster-preview" src="${shareModal.dataUrl}" alt="Snooze Criminal shareable report poster" />
+                  <div class="choice-list">
+                    <button class="btn btn-whatsapp" data-action="share-whatsapp-image">🟢 Share Image on WhatsApp</button>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                      <button class="btn btn-gold" style="font-size:0.82rem;padding:10px" data-action="download-poster">⬇ Save PNG</button>
+                      <button class="btn btn-teal" style="font-size:0.82rem;padding:10px" data-action="copy-status">📋 Copy Status</button>
+                    </div>
+                  </div>
+                  ${
+                    shareFallbackText
+                      ? `<textarea class="share-textarea" readonly>${escapeHtml(shareFallbackText)}</textarea>`
+                      : ""
+                  }
+                </div>
+              </div>`
+            : ""
+        }
       </section>`;
   }
 
@@ -1512,7 +1551,8 @@ export function mountApp(root) {
       }
       case "share-report": {
         const r = session.getSnapshot().day.report;
-        const text = formatShareText({
+        const status = getMorningStatus(r);
+        const caption = formatShareText({
           dayName: r.dayName,
           title: r.title.name,
           guessLabel: r.guessLabel,
@@ -1520,21 +1560,78 @@ export function mountApp(root) {
           outcome: UI_TEXT.reportStamps[r.stampKey] || r.stampKey,
           cluesFound: r.cluesFoundTotal,
           totalClues: r.totalClues,
+          status,
+          score: r.score,
+          coinsEarned: r.coinsEarned,
         });
         try {
+          const poster = await generateReportPosterBlob(r);
+          shareModal = { ...poster, caption };
+          shareFallbackText = null;
+          sound.sfx.cluePin();
+        } catch {
+          shareFallbackText = caption;
+          addToast("Poster failed — copy text below!", "warn");
+        }
+        render();
+        break;
+      }
+      case "close-share":
+      case "close-share-backdrop": {
+        if (action === "close-share-backdrop" && e.target !== actionEl) return;
+        shareModal = null;
+        render();
+        break;
+      }
+      case "download-poster": {
+        if (!shareModal) return;
+        triggerDownload(shareModal.dataUrl, shareModal.filename);
+        sound.sfx.coin();
+        addToast("PNG saved! Upload to WhatsApp Status!", "good");
+        break;
+      }
+      case "copy-status": {
+        if (!shareModal) return;
+        try {
           if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(text);
+            await navigator.clipboard.writeText(shareModal.caption);
             sound.sfx.coin();
-            addToast("Result copied to clipboard!", "good");
+            addToast("Status text copied!", "good");
             shareFallbackText = null;
           } else {
             throw new Error("Clipboard unavailable");
           }
         } catch {
-          shareFallbackText = text;
-          addToast("Clipboard blocked — copy from box below!", "warn");
+          shareFallbackText = shareModal.caption;
+          addToast("Select & copy status below!", "warn");
         }
         render();
+        break;
+      }
+      case "share-whatsapp-image": {
+        if (!shareModal) return;
+        const file = shareModal.blob
+          ? new File([shareModal.blob], shareModal.filename, { type: "image/png" })
+          : null;
+        try {
+          if (file && navigator.canShare?.({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: "Snooze Criminal Report",
+              text: shareModal.caption,
+            });
+            sound.sfx.success();
+            addToast("Shared!", "good");
+            return;
+          }
+        } catch (err) {
+          if (err?.name === "AbortError") return;
+        }
+        // Desktop fallback: save PNG + launch WhatsApp Web with prefilled status caption
+        triggerDownload(shareModal.dataUrl, shareModal.filename);
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(shareModal.caption)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+        addToast("PNG downloaded — attach it in WhatsApp!", "good");
         break;
       }
       case "next-day": {
