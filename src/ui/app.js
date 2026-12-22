@@ -852,10 +852,12 @@ export function mountApp(root) {
         <div class="report-wrap">
           <div class="stamp-banner ${r.stampKey}">${escapeHtml(stampText)}</div>
 
-          <div class="panel-box" style="text-align:center">
-            <div style="font-size:2.4rem">${r.title.icon}</div>
-            <div style="font-family:var(--font-display);font-size:1.22rem;font-weight:900;color:var(--sunset-gold)">${escapeHtml(r.title.name)}</div>
-            <div class="modal-sub">${escapeHtml(r.title.description)}</div>
+          <div class="report-title-card">
+            <div style="font-size:2.1rem;line-height:1">${r.title.icon}</div>
+            <div>
+              <div style="font-family:var(--font-display);font-size:1.12rem;font-weight:900;color:var(--sunset-gold)">${escapeHtml(r.title.name)}</div>
+              <div class="modal-sub">${escapeHtml(r.title.description)}</div>
+            </div>
           </div>
 
           ${
@@ -895,7 +897,7 @@ export function mountApp(root) {
             </div>
             ${
               r.timeBreakdown?.length
-                ? `<div style="margin-top:8px">
+                ? `<div style="margin-top:6px">
                     ${r.timeBreakdown
                       .map(
                         (b) => `
@@ -914,7 +916,7 @@ export function mountApp(root) {
             r.bonusObjective
               ? `<div class="panel-box" style="border-color:${r.bonusObjective.achieved ? "var(--success)" : "rgba(255,255,255,0.18)"}">
                   <div class="tile-label">Daily Bonus Challenge</div>
-                  <div style="font-weight:800;margin-top:3px;color:${r.bonusObjective.achieved ? "var(--success)" : "var(--muted)"}">
+                  <div style="font-weight:800;margin-top:3px;font-size:0.86rem;color:${r.bonusObjective.achieved ? "var(--success)" : "var(--muted)"}">
                     ${r.bonusObjective.achieved ? `✓ COMPLETED (+₹${r.bonusObjective.rewardCoins})` : `✗ ${escapeHtml(r.bonusObjective.label)}`}
                   </div>
                 </div>`
@@ -922,11 +924,6 @@ export function mountApp(root) {
           }
 
           ${r.coachTip ? `<div class="coach-tip-box">💡 <strong>Coach Tip:</strong> ${escapeHtml(r.coachTip)}</div>` : ""}
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button class="btn btn-teal" data-action="share-report">📤 Share</button>
-            <button class="btn btn-gold" data-action="open-shop">🛒 Shop</button>
-          </div>
 
           ${
             shareFallbackText
@@ -936,16 +933,20 @@ export function mountApp(root) {
                 </div>`
               : ""
           }
-
-          <div style="display:flex;flex-direction:column;gap:8px">
-            ${
-              !isLastDay && !judgeMode
-                ? `<button class="btn btn-primary" data-action="next-day">▶ NEXT DAY — ${escapeHtml(ROUNDS[snap.day.dayIndex + 1].dayName)}</button>`
-                : `<button class="btn btn-primary" data-action="retry-day">↻ PLAY ${escapeHtml(r.dayName).toUpperCase()} AGAIN</button>`
-            }
-            <button class="btn btn-ghost" data-action="go-title">⌂ Back to Title</button>
-          </div>
         </div>
+
+        <footer class="report-footer">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button class="btn btn-teal" style="padding:10px 12px" data-action="share-report">📤 Share</button>
+            <button class="btn btn-gold" style="padding:10px 12px" data-action="open-shop">🛒 Shop</button>
+          </div>
+          ${
+            !isLastDay && !judgeMode
+              ? `<button class="btn btn-primary" style="padding:11px 14px" data-action="next-day">▶ NEXT DAY — ${escapeHtml(ROUNDS[snap.day.dayIndex + 1].dayName)}</button>`
+              : `<button class="btn btn-primary" style="padding:11px 14px" data-action="retry-day">↻ PLAY ${escapeHtml(r.dayName).toUpperCase()} AGAIN</button>`
+          }
+          <button class="btn btn-ghost" style="padding:9px 12px" data-action="go-title">⌂ Back to Title</button>
+        </footer>
       </section>`;
   }
 

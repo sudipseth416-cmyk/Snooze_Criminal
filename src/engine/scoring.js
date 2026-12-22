@@ -5,8 +5,12 @@ export function findBiggestTimeWaster(timeBuckets) {
   if (entries.length === 0) {
     return { label: "Zero wasted minutes!", minutes: 0 };
   }
-  entries.sort((a, b) => b[1] - a[1]);
-  const [label, minutes] = entries[0];
+  // Commute time is required to reach campus — exclude Travel from "time waster"
+  // when avoidable buckets (idle, chores, delays, snooze, events) exist.
+  const nonTravel = entries.filter(([label]) => !label.startsWith("Travel ("));
+  const pool = nonTravel.length > 0 ? nonTravel : entries;
+  pool.sort((a, b) => b[1] - a[1]);
+  const [label, minutes] = pool[0];
   return { label, minutes: Math.round(minutes) };
 }
 

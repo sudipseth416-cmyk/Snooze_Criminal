@@ -256,4 +256,5 @@ test("momentum streak, bonus objective, time breakdown, and coach tip populate r
   assert.equal(report.coinBreakdown.bonusCoins, 35);
   assert.ok(Array.isArray(report.timeBreakdown) && report.timeBreakdown.length > 0);
   assert.equal(typeof report.coachTip, "string");
+  assert.equal(report.biggestTimeWaster.label.startsWith("Travel ("), false);
 });

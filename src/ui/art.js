@@ -131,8 +131,8 @@ export function renderMiniMapSvg(phase, progress = 0) {
     <circle cx="10" cy="30" r="4" fill="#2dd4bf"/>
     <circle cx="58" cy="14" r="4" fill="#ffd95a"/>
     <circle cx="${dotX.toFixed(1)}" cy="${dotY.toFixed(1)}" r="4.5" fill="#fff" stroke="#ff8c3b" stroke-width="2"/>
-    <text x="6" y="41" fill="#9de8df" font-size="6.5" font-weight="800">HOME</text>
-    <text x="41" y="10" fill="#ffe680" font-size="6.5" font-weight="800">CAMPUS</text>
+    <text x="5" y="40" fill="#9de8df" font-size="6.2" font-weight="800">HOME</text>
+    <text x="64" y="9" text-anchor="end" fill="#ffe680" font-size="6.2" font-weight="800">CAMPUS</text>
   </svg>`;
 }
 
