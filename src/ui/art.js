@@ -3,13 +3,14 @@
 
 export function renderTitleSkylineSvg() {
   return `
-  <svg class="title-skyline" viewBox="0 0 400 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg class="title-skyline" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <linearGradient id="nmSky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#140928"/>
-        <stop offset="38%" stop-color="#45195e"/>
-        <stop offset="68%" stop-color="#c2346d"/>
-        <stop offset="100%" stop-color="#ff8c3b"/>
+        <stop offset="0%" stop-color="#120826"/>
+        <stop offset="32%" stop-color="#311352"/>
+        <stop offset="56%" stop-color="#9c2966"/>
+        <stop offset="76%" stop-color="#ff7a3d"/>
+        <stop offset="100%" stop-color="#1a0b2e"/>
       </linearGradient>
       <linearGradient id="nmSun" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#fff6a8"/>
@@ -17,104 +18,100 @@ export function renderTitleSkylineSvg() {
         <stop offset="100%" stop-color="#ff3d9a"/>
       </linearGradient>
       <clipPath id="sunClip">
-        <circle cx="200" cy="340" r="105"/>
+        <circle cx="180" cy="272" r="78"/>
       </clipPath>
     </defs>
 
-    <rect width="400" height="720" fill="url(#nmSky)"/>
+    <rect width="360" height="640" fill="url(#nmSky)"/>
 
-    <!-- Stars -->
-    <g fill="#fff8dc" opacity="0.75">
-      <circle cx="42" cy="68" r="1.8"/><circle cx="112" cy="40" r="1.2"/>
-      <circle cx="288" cy="54" r="1.6"/><circle cx="352" cy="96" r="1.4"/>
-      <circle cx="72" cy="148" r="1.1"/><circle cx="318" cy="152" r="1.7"/>
-      <circle cx="188" cy="78" r="1.2"/><circle cx="235" cy="118" r="1.5"/>
+    <!-- Stars in clear upper sky behind title -->
+    <g fill="#fff8dc" opacity="0.8">
+      <circle cx="34" cy="48" r="1.6"/><circle cx="96" cy="28" r="1.2"/>
+      <circle cx="258" cy="40" r="1.5"/><circle cx="322" cy="72" r="1.4"/>
+      <circle cx="58" cy="118" r="1.1"/><circle cx="298" cy="128" r="1.6"/>
+      <circle cx="176" cy="56" r="1.2"/><circle cx="222" cy="96" r="1.4"/>
+      <circle cx="128" cy="146" r="1.1"/><circle cx="242" cy="158" r="1.3"/>
     </g>
 
-    <!-- Retro slatted sunset sun -->
+    <!-- Retro slatted sunset sun positioned clearly in middle skyline window -->
     <g clip-path="url(#sunClip)">
-      <circle cx="200" cy="340" r="105" fill="url(#nmSun)"/>
-      <g fill="#7d215f" opacity="0.65">
-        <rect x="85" y="348" width="230" height="5"/>
-        <rect x="85" y="362" width="230" height="7"/>
-        <rect x="85" y="378" width="230" height="9"/>
-        <rect x="85" y="396" width="230" height="12"/>
-        <rect x="85" y="416" width="230" height="16"/>
+      <circle cx="180" cy="272" r="78" fill="url(#nmSun)"/>
+      <g fill="#7d215f" opacity="0.62">
+        <rect x="92" y="276" width="176" height="4"/>
+        <rect x="92" y="288" width="176" height="6"/>
+        <rect x="92" y="302" width="176" height="8"/>
+        <rect x="92" y="318" width="176" height="10"/>
+        <rect x="92" y="335" width="176" height="13"/>
       </g>
     </g>
 
     <!-- Birds -->
-    <g stroke="#2a0f3b" stroke-width="2.5" fill="none" stroke-linecap="round">
-      <path d="M98 242 q7 -7 14 0 q7 -7 14 0"/>
-      <path d="M262 214 q6 -6 12 0 q6 -6 12 0"/>
+    <g stroke="#2a0f3b" stroke-width="2.2" fill="none" stroke-linecap="round">
+      <path d="M88 214 q6 -6 12 0 q6 -6 12 0"/>
+      <path d="M244 198 q5 -5 10 0 q5 -5 10 0"/>
     </g>
 
-    <!-- Distant Mohalla skyline + water tanks -->
-    <g fill="#2d1145">
-      <rect x="0" y="368" width="66" height="240"/>
-      <rect x="18" y="348" width="28" height="20"/>
-      <rect x="64" y="398" width="58" height="210"/>
-      <rect x="122" y="330" width="70" height="278"/>
-      <rect x="142" y="310" width="30" height="20"/>
-      <rect x="192" y="382" width="54" height="226"/>
-      <rect x="246" y="344" width="76" height="264"/>
-      <rect x="272" y="324" width="24" height="20"/>
-      <rect x="322" y="374" width="78" height="234"/>
+    <!-- Distant Mohalla skyline + overhead water tanks -->
+    <g fill="#260e3c">
+      <rect x="0" y="294" width="58" height="140"/>
+      <rect x="16" y="278" width="24" height="16"/>
+      <rect x="56" y="318" width="50" height="116"/>
+      <rect x="106" y="268" width="60" height="166"/>
+      <rect x="122" y="252" width="26" height="16"/>
+      <rect x="166" y="308" width="48" height="126"/>
+      <rect x="214" y="278" width="64" height="156"/>
+      <rect x="236" y="262" width="22" height="16"/>
+      <rect x="278" y="298" width="82" height="136"/>
     </g>
 
-    <!-- Overhead water tank legs & TV antennas -->
-    <g stroke="#1b0a2b" stroke-width="2.5">
-      <line x1="33" y1="348" x2="33" y2="336"/>
-      <line x1="158" y1="310" x2="158" y2="292"/>
-      <line x1="149" y1="296" x2="167" y2="296"/>
-      <line x1="285" y1="324" x2="285" y2="306"/>
-      <path d="M0 422 Q110 458 200 426 T400 434" fill="none" opacity="0.65"/>
+    <!-- Antennas & sagging power lines -->
+    <g stroke="#1a092a" stroke-width="2">
+      <line x1="28" y1="278" x2="28" y2="266"/>
+      <line x1="135" y1="252" x2="135" y2="236"/>
+      <line x1="127" y1="241" x2="143" y2="241"/>
+      <line x1="247" y1="262" x2="247" y2="246"/>
+      <path d="M0 332 Q98 358 180 336 T360 342" fill="none" opacity="0.6"/>
     </g>
 
     <!-- Warm apartment windows -->
-    <g fill="#ffd95a" opacity="0.82">
-      <rect x="14" y="392" width="12" height="16" rx="2"/>
-      <rect x="38" y="392" width="12" height="16" rx="2"/>
-      <rect x="14" y="426" width="12" height="16" rx="2"/>
-      <rect x="136" y="352" width="14" height="18" rx="2"/>
-      <rect x="164" y="352" width="14" height="18" rx="2"/>
-      <rect x="136" y="388" width="14" height="18" rx="2"/>
-      <rect x="260" y="368" width="14" height="18" rx="2"/>
-      <rect x="292" y="368" width="14" height="18" rx="2"/>
-      <rect x="342" y="398" width="14" height="18" rx="2"/>
-      <rect x="370" y="432" width="12" height="16" rx="2"/>
+    <g fill="#ffd95a" opacity="0.86">
+      <rect x="12" y="312" width="11" height="13" rx="2"/>
+      <rect x="34" y="312" width="11" height="13" rx="2"/>
+      <rect x="118" y="286" width="12" height="14" rx="2"/>
+      <rect x="142" y="286" width="12" height="14" rx="2"/>
+      <rect x="118" y="314" width="12" height="14" rx="2"/>
+      <rect x="228" y="296" width="12" height="14" rx="2"/>
+      <rect x="252" y="296" width="12" height="14" rx="2"/>
+      <rect x="294" y="316" width="12" height="14" rx="2"/>
+      <rect x="320" y="316" width="12" height="14" rx="2"/>
     </g>
 
-    <!-- Foreground rooftops & glowing chai stall -->
-    <rect x="0" y="505" width="400" height="215" fill="#170929"/>
-    <rect x="0" y="500" width="400" height="8" fill="#ff4fa3" opacity="0.55"/>
-
-    <!-- Palm silhouettes -->
+    <!-- Palm silhouettes flanking sides cleanly -->
     <g fill="#160726">
-      <path d="M40 510 Q32 455 18 424 L26 422 Q42 458 48 510 Z"/>
-      <path d="M22 422 Q-2 414 -12 430 Q10 426 22 428 Z"/>
-      <path d="M22 422 Q18 398 0 396 Q16 410 22 422 Z"/>
-      <path d="M22 422 Q46 398 62 416 Q42 416 22 424 Z"/>
-      <path d="M358 510 Q368 455 382 420 L374 418 Q358 456 350 510 Z"/>
-      <path d="M378 418 Q350 400 332 416 Q356 414 378 420 Z"/>
-      <path d="M378 418 Q392 396 412 406 Q394 414 378 420 Z"/>
+      <path d="M28 380 Q22 332 14 306 L21 304 Q32 336 36 380 Z"/>
+      <path d="M18 306 Q0 298 -8 312 Q10 308 18 310 Z"/>
+      <path d="M18 306 Q36 292 50 304 Q34 302 18 308 Z"/>
+      <path d="M332 380 Q338 332 346 306 L339 304 Q328 336 324 380 Z"/>
+      <path d="M342 306 Q324 294 310 306 Q328 304 342 308 Z"/>
+      <path d="M342 306 Q356 294 370 306 Q354 304 342 308 Z"/>
     </g>
 
-    <!-- Glowing Chai Stall Neon Sign -->
-    <rect x="18" y="468" width="84" height="28" rx="6" fill="#230b36" stroke="#2dd4bf" stroke-width="2.5"/>
-    <text x="60" y="486" text-anchor="middle" fill="#2dd4bf" font-size="11" font-weight="900" font-family="Trebuchet MS, sans-serif">CHAI 24x7</text>
+    <!-- Glowing Chai Stall Neon Sign (fully visible inside safe margins!) -->
+    <rect x="44" y="348" width="90" height="28" rx="6" fill="#200b34" stroke="#2dd4bf" stroke-width="2.2"/>
+    <text x="89" y="366" text-anchor="middle" fill="#2dd4bf" font-size="11" font-weight="900" font-family="Trebuchet MS, sans-serif">CHAI 24x7</text>
 
-    <!-- Neon road perspective lines -->
-    <g stroke="#ff8c3b" stroke-width="2" opacity="0.45">
-      <line x1="200" y1="508" x2="0" y2="720"/>
-      <line x1="200" y1="508" x2="400" y2="720"/>
-      <line x1="200" y1="508" x2="110" y2="720"/>
-      <line x1="200" y1="508" x2="290" y2="720"/>
+    <!-- Neon horizon street grid -->
+    <rect x="0" y="384" width="360" height="256" fill="#170929"/>
+    <rect x="0" y="380" width="360" height="5" fill="#ff4fa3" opacity="0.72"/>
+    <g stroke="#ff8c3b" stroke-width="1.8" opacity="0.38">
+      <line x1="180" y1="385" x2="0" y2="640"/>
+      <line x1="180" y1="385" x2="360" y2="640"/>
+      <line x1="180" y1="385" x2="90" y2="640"/>
+      <line x1="180" y1="385" x2="270" y2="640"/>
     </g>
-    <g stroke="#ff4fa3" stroke-width="1.5" opacity="0.35">
-      <line x1="0" y1="548" x2="400" y2="548"/>
-      <line x1="0" y1="598" x2="400" y2="598"/>
-      <line x1="0" y1="658" x2="400" y2="658"/>
+    <g stroke="#ff4fa3" stroke-width="1.3" opacity="0.28">
+      <line x1="0" y1="416" x2="360" y2="416"/>
+      <line x1="0" y1="454" x2="360" y2="454"/>
     </g>
   </svg>`;
 }

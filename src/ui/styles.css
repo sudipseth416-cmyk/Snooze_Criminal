@@ -62,8 +62,9 @@ button:focus-visible {
 
 #app {
   width: 100%;
-  max-width: 520px;
-  min-height: 100svh;
+  max-width: 440px;
+  height: 100svh;
+  height: 100dvh;
   margin: 0 auto;
   position: relative;
   display: flex;
@@ -75,16 +76,18 @@ button:focus-visible {
 
 @media (min-width: 720px) {
   body {
-    padding: 16px 0;
+    height: 100vh;
+    overflow: hidden;
+    padding: 18px 0;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   #app {
-    height: min(840px, calc(100svh - 24px));
-    max-height: 860px;
-    border-radius: 26px;
-    border: 2px solid rgba(255, 79, 163, 0.45);
+    width: 420px;
+    height: min(760px, calc(100vh - 36px));
+    border-radius: 28px;
+    border: 2px solid rgba(255, 79, 163, 0.5);
   }
 }
 
@@ -198,7 +201,7 @@ button:focus-visible {
 /* Title Screen */
 .title-screen {
   justify-content: space-between;
-  padding-bottom: 22px;
+  padding-bottom: 0;
 }
 
 .title-skyline {
@@ -206,7 +209,6 @@ button:focus-visible {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   pointer-events: none;
 }
 
@@ -216,17 +218,18 @@ button:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 14px;
+  padding: 12px 14px 4px;
+  flex-shrink: 0;
 }
 
 .title-badge {
-  background: rgba(20, 11, 41, 0.72);
-  border: 1px solid rgba(255, 217, 90, 0.5);
+  background: rgba(20, 11, 41, 0.82);
+  border: 1px solid rgba(255, 217, 90, 0.55);
   color: var(--sunset-gold);
   border-radius: 999px;
   padding: 5px 12px;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.7rem;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -234,69 +237,90 @@ button:focus-visible {
 .title-hero {
   position: relative;
   z-index: 2;
-  padding: 18px 20px 0;
+  padding: 6px 18px 0;
   text-align: center;
+  flex-shrink: 0;
 }
 
 .title-logo {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 11vw, 3.6rem);
+  font-size: clamp(2.35rem, 11vw, 3.25rem);
   font-weight: 900;
-  line-height: 0.95;
+  line-height: 0.94;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff6a8 0%, #ff9933 48%, #ff3d9a 100%);
+  background: linear-gradient(180deg, #fff8b8 0%, #ff9933 48%, #ff3d9a 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 5px 0 #3a0c4a) drop-shadow(0 0 22px rgba(255, 79, 163, 0.55));
+  filter: drop-shadow(0 4px 0 #2e083d) drop-shadow(0 0 18px rgba(255, 79, 163, 0.5));
 }
 
 .title-tagline {
-  margin: 10px auto 0;
+  margin: 8px auto 0;
   display: inline-block;
-  padding: 5px 14px;
+  padding: 4px 13px;
   border-radius: 999px;
-  background: rgba(20, 11, 41, 0.72);
+  background: rgba(18, 9, 36, 0.82);
+  border: 1px solid rgba(45, 212, 191, 0.4);
   color: var(--mohalla-teal);
   font-weight: 700;
-  font-size: 0.92rem;
-  letter-spacing: 0.03em;
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+}
+
+.title-spacer {
+  flex: 1;
+  min-height: 80px;
+}
+
+.title-dock {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(18, 9, 36, 0.84) 0%, rgba(14, 7, 29, 0.97) 100%);
+  backdrop-filter: blur(8px);
+  border-top: 2px solid rgba(255, 79, 163, 0.5);
+  border-radius: 22px 22px 0 0;
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .title-stats-row {
-  position: relative;
-  z-index: 2;
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .stat-chip {
-  background: rgba(20, 11, 41, 0.78);
+  background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
   padding: 4px 10px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.74rem;
+  font-weight: 800;
 }
 
 .title-actions {
-  position: relative;
-  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 0 20px;
+  gap: 8px;
 }
 
 .title-sub-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
+}
+
+.title-util-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
 }
 
 /* Buttons */
@@ -575,26 +599,24 @@ button:focus-visible {
 
 /* Season Timeline Dots */
 .season-dots {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 10px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
 }
 
 .season-dot {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: rgba(20, 11, 41, 0.78);
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  min-height: 44px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 800;
   color: var(--muted);
-  line-height: 1.1;
+  line-height: 1.15;
 }
 
 .season-dot.done {

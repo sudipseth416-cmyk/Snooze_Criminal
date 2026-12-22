@@ -382,11 +382,17 @@ export function mountApp(root) {
         <div class="title-hero">
           <h1 class="title-logo">Snooze<br/>Criminal</h1>
           <div class="title-tagline">${escapeHtml(UI_TEXT.tagline)}</div>
+        </div>
+
+        <div class="title-spacer" aria-hidden="true"></div>
+
+        <div class="title-dock">
           <div class="title-stats-row">
             <span class="stat-chip">🪙 ₹${saved.coins}</span>
             <span class="stat-chip">🔍 ${saved.cluesFound.length}/${Object.keys(CLUES).length} Clues</span>
             <span class="stat-chip">🏆 Best ${saved.bestScore}</span>
           </div>
+
           <div class="season-dots" aria-label="Campaign days progress">
             ${ROUNDS.map((r, i) => {
               const isDone = Boolean(saved.completedDays[r.id]);
@@ -394,22 +400,24 @@ export function mountApp(root) {
               return `<div class="season-dot ${isDone ? "done" : isCurrent ? "current" : ""}"><span>${r.shortDay}</span><span>${isDone ? "✓" : r.dateLabel}</span></div>`;
             }).join("")}
           </div>
-        </div>
 
-        <div class="title-actions">
-          <button class="btn btn-primary" data-action="play-main">
-            ${hasProgress ? `▶ ${UI_TEXT.continueBtn} — ${escapeHtml(ROUNDS[continueDay].dayName)}` : `▶ ${UI_TEXT.startBtn}`}
-          </button>
-          <div class="title-sub-row">
-            <button class="btn btn-teal" data-action="open-judge">🎯 ${UI_TEXT.selectDayBtn}</button>
-            <button class="btn btn-gold" data-action="open-shop">🛒 ${UI_TEXT.shopBtn}</button>
+          <div class="title-actions">
+            <button class="btn btn-primary" data-action="play-main">
+              ${hasProgress ? `▶ ${UI_TEXT.continueBtn} — ${escapeHtml(ROUNDS[continueDay].dayName)}` : `▶ ${UI_TEXT.startBtn}`}
+            </button>
+            <div class="title-sub-row">
+              <button class="btn btn-teal" style="padding:10px 10px;font-size:0.86rem" data-action="open-judge">🎯 ${UI_TEXT.selectDayBtn}</button>
+              <button class="btn btn-gold" style="padding:10px 10px;font-size:0.86rem" data-action="open-shop">🛒 ${UI_TEXT.shopBtn}</button>
+            </div>
+            <div class="title-util-row">
+              <button class="btn btn-ghost" style="padding:9px 10px;font-size:0.82rem" data-action="open-case-board">📌 ${UI_TEXT.caseBoardBtn} (${saved.cluesFound.length}/${Object.keys(CLUES).length})</button>
+              ${
+                hasProgress
+                  ? `<button class="btn btn-ghost" style="padding:9px 12px;font-size:0.78rem" data-action="reset-save" aria-label="Reset campaign">↺ Reset</button>`
+                  : ""
+              }
+            </div>
           </div>
-          <button class="btn btn-ghost" data-action="open-case-board">📌 ${UI_TEXT.caseBoardBtn} (${saved.cluesFound.length}/${Object.keys(CLUES).length})</button>
-          ${
-            hasProgress
-              ? `<button class="btn btn-ghost" style="font-size:0.78rem;min-height:44px" data-action="reset-save">↺ Reset Campaign</button>`
-              : ""
-          }
         </div>
       </section>`;
   }
