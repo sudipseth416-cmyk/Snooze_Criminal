@@ -77,7 +77,8 @@ export function renderReportPosterCanvas(report, { gameUrl = GAME_URL } = {}) {
   ctx.fillStyle = "#ffd95a";
   ctx.font = "800 22px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`MORNING REPORT  •  ${report.dayName.toUpperCase()}`, W / 2, 99);
+  const medalBadge = report.medal?.id && report.medal.id !== "none" ? `  •  ${report.medal.icon} ${report.medal.label}` : "";
+  ctx.fillText(`MORNING REPORT  •  ${report.dayName.toUpperCase()}${medalBadge}`, W / 2, 99);
 
   // Brand Logo
   const logoGrad = ctx.createLinearGradient(0, 130, 0, 225);
@@ -184,7 +185,8 @@ export function renderReportPosterCanvas(report, { gameUrl = GAME_URL } = {}) {
 
   ctx.fillStyle = "#d7c4ec";
   ctx.font = "700 20px system-ui, sans-serif";
-  ctx.fillText(`Clues: ${report.cluesFoundTotal}/${report.totalClues}   •   Peak Flow: x${report.maxComboStreak ?? 0}   •   Lesson: ${report.lesson}`, 100, 922);
+  const attText = report.attendanceAfter !== undefined ? `   •   Att: ${report.attendanceAfter}%` : "";
+  ctx.fillText(`Clues: ${report.cluesFoundTotal}/${report.totalClues}   •   Flow: x${report.maxComboStreak ?? 0}${attText}`, 100, 922);
 
   const bars = (report.timeBreakdown || []).slice(0, 4);
   bars.forEach((b, idx) => {
@@ -236,12 +238,17 @@ export function renderReportPosterCanvas(report, { gameUrl = GAME_URL } = {}) {
 
   // Footer Viral CTA
   ctx.textAlign = "center";
+  if (report.emojiStrip) {
+    ctx.fillStyle = "#fff6ea";
+    ctx.font = "700 28px system-ui, sans-serif";
+    ctx.fillText(report.emojiStrip, W / 2, 1236);
+  }
   ctx.fillStyle = "#fff6ea";
-  ctx.font = "800 26px system-ui, sans-serif";
-  ctx.fillText("Can you beat 11:00 AM? Try it free 👇", W / 2, 1246);
+  ctx.font = "800 24px system-ui, sans-serif";
+  ctx.fillText(`Beat my ${report.arrivalLabel}! Try it free 👇`, W / 2, 1272);
   ctx.fillStyle = "#2dd4bf";
-  ctx.font = "700 22px system-ui, sans-serif";
-  ctx.fillText(gameUrl.replace(/^https?:\/\//, ""), W / 2, 1282);
+  ctx.font = "700 19px system-ui, sans-serif";
+  ctx.fillText(gameUrl.replace(/^https?:\/\//, "").slice(0, 62), W / 2, 1300);
 
   return canvas;
 }

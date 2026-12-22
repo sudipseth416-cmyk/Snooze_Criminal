@@ -384,6 +384,31 @@ export const CONFIG = {
     scorePerStreak: 8,
   },
 
+  attendance: {
+    startPct: 76,
+    onTimeDelta: 2,
+    lateDelta: -4,
+    secretDelta: 0,
+    safeThreshold: 75,
+    minPct: 0,
+    maxPct: 100,
+  },
+
+  travelDodges: [
+    { id: "cow", icon: "🐄", label: "COW CROSSING!", saveMinutes: 2 },
+    { id: "pothole", icon: "🕳️", label: "MEGA POTHOLE!", saveMinutes: 2 },
+    { id: "breaker", icon: "🚧", label: "SPEED BREAKER!", saveMinutes: 2 },
+    { id: "pigeon", icon: "🕊️", label: "PIGEON SQUAD!", saveMinutes: 2 },
+  ],
+
+  reactiveBanners: {
+    urgent15: "CR: Attendance starts sharp at 11:00! Run!",
+    burntRice: "Roommate: bro is our hostel on fire??",
+    rushedFreshen: "Roommate: nice towel sprint. Hair looks legendary.",
+    forgotId: "Security Uncle: ID card check today, beta!",
+    lateRisk: "Bestie: tell me you're NOT still in bed…",
+  },
+
   coachTips: {
     "Deciding / daydreaming": "Clock ticks while you stare! Plan your next 2 chores during the animation.",
     "Freshen Up": "If you're tight on time, stack rice cooking with quick chores before showering.",

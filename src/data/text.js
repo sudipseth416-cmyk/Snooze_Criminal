@@ -95,16 +95,44 @@ export function getMorningStatus(report) {
   return hit.text;
 }
 
-export function formatShareText({ dayName, title, guessLabel, actualLabel, outcome, cluesFound, totalClues, status, score, coinsEarned, gameUrl = GAME_URL }) {
+export function buildChallengeUrl({ dayIndex, seed, targetMin, baseUrl = GAME_URL }) {
+  try {
+    const u = new URL(baseUrl);
+    u.searchParams.set("day", String(dayIndex));
+    u.searchParams.set("seed", String(seed));
+    if (Number.isFinite(targetMin)) u.searchParams.set("beat", String(Math.round(targetMin)));
+    return u.toString();
+  } catch {
+    return baseUrl;
+  }
+}
+
+export function formatShareText({
+  dayName,
+  title,
+  guessLabel,
+  actualLabel,
+  outcome,
+  cluesFound,
+  totalClues,
+  status,
+  score,
+  coinsEarned,
+  emojiStrip,
+  medalIcon,
+  attendancePct,
+  gameUrl = GAME_URL,
+}) {
   return [
-    `⏰ *Snooze Criminal — ${dayName}*`,
+    `⏰ *Snooze Criminal — ${dayName}* ${medalIcon ? medalIcon : ""}`.trim(),
     `Stamp: *${outcome}*`,
+    emojiStrip ? emojiStrip : null,
     status ? `"${status}"` : null,
     `Guess: ${guessLabel} | Real: ${actualLabel}`,
     `Title: ${title} | Score: ${score ?? 0} | +₹${coinsEarned ?? 0}`,
-    `Clues: ${cluesFound}/${totalClues}`,
+    attendancePct !== undefined ? `🎓 Attendance: ${attendancePct}% | Clues: ${cluesFound}/${totalClues}` : `Clues: ${cluesFound}/${totalClues}`,
     ``,
-    `Who is ruining your mornings? Play: ${gameUrl}`,
+    `Beat my morning! Play: ${gameUrl}`,
   ]
     .filter((line) => line !== null)
     .join("\n");

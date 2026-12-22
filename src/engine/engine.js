@@ -24,6 +24,8 @@ export function createGameSession({
   nightPrepChoices = [],
   saveData = null,
   judgeMode = false,
+  dailyDateKey = null,
+  challengeTargetMin = null,
 }) {
   validateGameData({ config, rounds, events, clues, titles, suspects });
 
@@ -147,7 +149,11 @@ export function createGameSession({
       pendingSearchTwist: searchTwist ? { ...searchTwist, done: false } : null,
       pendingTravelCrisis: travelCrisisTwist ? { ...travelCrisisTwist, done: false } : null,
       travelChoiceId: null,
+      travelDodged: false,
       travelEventsQueue: [],
+      attendanceBefore: save.attendancePct ?? config.attendance?.startPct ?? 76,
+      dailyDateKey,
+      challengeTargetMin: Number.isFinite(challengeTargetMin) ? Math.round(challengeTargetMin) : null,
       clueId: round.clueId ?? null,
       clueCollected: false,
       forgotId: false,
@@ -722,14 +728,26 @@ export function createGameSession({
       dayState.rewardsGranted = true;
       if (!judgeMode) {
         save.coins += report.coinsEarned;
+        save.attendancePct = report.attendanceAfter;
         save.nextDayPenalties = { ...dayState.nextDayPenaltiesEarned };
         save.bestScore = Math.max(save.bestScore, report.score);
+        const prevMedal = save.completedDays[round.id]?.medal;
+        const medalRank = { none: 0, bronze: 1, silver: 2, gold: 3 };
+        const bestMedal =
+          (medalRank[report.medal.id] ?? 0) >= (medalRank[prevMedal] ?? 0)
+            ? report.medal.id
+            : prevMedal;
         save.completedDays[round.id] = {
           onTime: report.onTime,
-          score: report.score,
+          score: Math.max(save.completedDays[round.id]?.score ?? 0, report.score),
           title: report.title.name,
           arrivalLabel: report.arrivalLabel,
+          medal: bestMedal,
         };
+        if (dayState.dailyDateKey && save.lastDailyDate !== dayState.dailyDateKey) {
+          save.dailyStreak = (save.dailyStreak ?? 0) + 1;
+          save.lastDailyDate = dayState.dailyDateKey;
+        }
         if (round.hasFinale) {
           save.finaleCompleted = true;
         }
@@ -742,6 +760,39 @@ export function createGameSession({
     dayState.report = report;
     dayState.phase = "report";
     return { ok: true, report, phase: "report" };
+  }
+
+  function applyTravelDodge(saveMinutes = 2) {
+    if (!dayState || dayState.travelDodged) return { ok: false, reason: "Already dodged" };
+    const shaved = Math.max(0, Math.round(saveMinutes));
+    dayState.travelDodged = true;
+    dayState.clockMin = Math.max(config.startTimeMin, dayState.clockMin - shaved);
+    if (dayState.arrivalMin !== null) {
+      dayState.arrivalMin = Math.max(config.startTimeMin, dayState.arrivalMin - shaved);
+    }
+    dayState.scoreDelta += 15;
+    bumpCombo();
+    pushLog(`CLUTCH DODGE! Saved ${shaved} minutes on the street!`, "good");
+    // Refresh report & rewards delta atomically if travel already finalized
+    if (dayState.phase === "report" || dayState.rewardsGranted) {
+      const prevCoins = dayState.report?.coinsEarned ?? 0;
+      const round = getRound(dayState.dayIndex);
+      const nextReport = calculateReport({ dayState, round, config, titles, totalClues });
+      if (dayState.rewardsGranted && !judgeMode) {
+        save.coins += nextReport.coinsEarned - prevCoins;
+        save.attendancePct = nextReport.attendanceAfter;
+        save.bestScore = Math.max(save.bestScore, nextReport.score);
+        save.completedDays[round.id] = {
+          onTime: nextReport.onTime,
+          score: Math.max(save.completedDays[round.id]?.score ?? 0, nextReport.score),
+          title: nextReport.title.name,
+          arrivalLabel: nextReport.arrivalLabel,
+          medal: nextReport.medal.id,
+        };
+      }
+      dayState.report = nextReport;
+    }
+    return { ok: true, savedMinutes: shaved, clockMin: dayState.clockMin };
   }
 
   function buyShopItem(itemId) {
@@ -781,9 +832,11 @@ export function createGameSession({
     selectTravel,
     submitAccusation,
     triggerSecretEnding,
+    applyTravelDodge,
     buyShopItem,
     getTravelOptions,
     getSnapshot,
+    getSeed: () => String(seed),
     getSave: () => JSON.parse(JSON.stringify(save)),
     markTutorialSeen: () => {
       save.tutorialSeen = true;

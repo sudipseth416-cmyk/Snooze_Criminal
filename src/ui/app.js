@@ -2,7 +2,7 @@ import { CONFIG } from "../data/config.js";
 import { ROUNDS } from "../data/rounds.js";
 import { CLUES, EXTRA_EVENTS, NIGHT_PREP_CHOICES, SUSPECTS } from "../data/events.js";
 import { TITLES } from "../data/titles.js";
-import { UI_TEXT, formatShareText, getMorningStatus } from "../data/text.js";
+import { UI_TEXT, buildChallengeUrl, formatShareText, getMorningStatus } from "../data/text.js";
 import { createGameSession } from "../engine/engine.js";
 import { formatTime } from "../engine/clock.js";
 import { loadSave, persistSave, clearSave } from "../engine/save.js";
@@ -61,10 +61,42 @@ export function mountApp(root) {
   let travelTimer = null;
   let previousRiceStatus = "idle";
   let previousWaterStatus = "waiting";
+  let urgentBannerShown = false;
+  let activeTravelDodge = null; // { id, icon, label, saveMinutes, dodged }
+  let pendingChallenge = null; // { dayIndex, seed, targetMin }
+  let activeDailyDateKey = null;
   let returnScreenFromShop = "title";
   let returnScreenFromCaseBoard = "title";
   let lastRenderedScreen = null;
   let lastRoomVisualKey = "";
+
+  // Check URL for "Beat My Morning" challenge link (?day=0&seed=...&beat=644)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const seedParam = params.get("seed");
+    const dayParam = Number(params.get("day"));
+    const beatParam = params.get("beat") ? Number(params.get("beat")) : null;
+    if (seedParam && Number.isInteger(dayParam) && dayParam >= 0 && dayParam < ROUNDS.length) {
+      pendingChallenge = {
+        dayIndex: dayParam,
+        seed: seedParam.slice(0, 64),
+        targetMin: Number.isFinite(beatParam) ? beatParam : null,
+      };
+    }
+  } catch {
+    pendingChallenge = null;
+  }
+
+  function getTodayIstKey() {
+    const istMs = Date.now() + 5.5 * 60 * 60 * 1000;
+    return new Date(istMs).toISOString().slice(0, 10);
+  }
+
+  function getDailyDayIndex(dateKey) {
+    let sum = 0;
+    for (let i = 0; i < dateKey.length; i += 1) sum += dateKey.charCodeAt(i);
+    return sum % ROUNDS.length;
+  }
 
   function newSeed() {
     return `sc-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
@@ -241,6 +273,10 @@ export function mountApp(root) {
     if (!day) return;
 
     sound.setUrgent(snap.urgent);
+    if (snap.urgent && !urgentBannerShown) {
+      urgentBannerShown = true;
+      addToast(CONFIG.reactiveBanners?.urgent15 || "Last 15 minutes! Move fast!", "warn");
+    }
 
     if (day.rice.status !== previousRiceStatus) {
       if (day.rice.status === "ready") {
@@ -249,7 +285,7 @@ export function mountApp(root) {
       } else if (day.rice.status === "burnt") {
         sound.sfx.error();
         triggerShake();
-        addToast("SMOKE! The rice burnt!", "bad");
+        addToast(CONFIG.reactiveBanners?.burntRice || "SMOKE! The rice burnt!", "bad");
       }
       previousRiceStatus = day.rice.status;
     }
@@ -277,7 +313,7 @@ export function mountApp(root) {
     }
   }
 
-  function startRound(dayIndex, isJudge = false) {
+  function startRound(dayIndex, isJudge = false, opts = {}) {
     stopTimers();
     judgeMode = isJudge;
     activeSpotModal = null;
@@ -290,9 +326,12 @@ export function mountApp(root) {
     snoozePos = { left: 50, top: 44 };
     previousRiceStatus = "idle";
     previousWaterStatus = "waiting";
+    urgentBannerShown = false;
+    activeTravelDodge = null;
+    activeDailyDateKey = opts.dailyDateKey ?? null;
 
     session = createGameSession({
-      seed: newSeed(),
+      seed: opts.seed ?? newSeed(),
       config: CONFIG,
       rounds: ROUNDS,
       events: EXTRA_EVENTS,
@@ -300,8 +339,10 @@ export function mountApp(root) {
       titles: TITLES,
       suspects: SUSPECTS,
       nightPrepChoices: NIGHT_PREP_CHOICES,
-      saveData: isJudge ? saved : saved,
+      saveData: saved,
       judgeMode: isJudge,
+      dailyDateKey: activeDailyDateKey,
+      challengeTargetMin: opts.challengeTargetMin ?? null,
     });
 
     const day = session.startDay(dayIndex);
@@ -390,17 +431,28 @@ export function mountApp(root) {
         <div class="title-spacer" aria-hidden="true"></div>
 
         <div class="title-dock">
+          ${
+            pendingChallenge
+              ? `<button class="challenge-banner" data-action="accept-challenge" style="width:100%">
+                  ⚔ CHALLENGE: ${pendingChallenge.targetMin ? `Beat ${escapeHtml(formatTime(pendingChallenge.targetMin))}` : `Same Morning`} (${escapeHtml(ROUNDS[pendingChallenge.dayIndex].dayName)}) — TAP!
+                 </button>`
+              : ""
+          }
           <div class="title-stats-row">
             <span class="stat-chip">🪙 ₹${saved.coins}</span>
-            <span class="stat-chip">🔍 ${saved.cluesFound.length}/${Object.keys(CLUES).length} Clues</span>
-            <span class="stat-chip">🏆 Best ${saved.bestScore}</span>
+            <span class="stat-chip ${saved.attendancePct < (CONFIG.attendance?.safeThreshold ?? 75) ? "risk-text" : "safe-text"}">🎓 ${saved.attendancePct ?? 76}%</span>
+            <span class="stat-chip">🔍 ${saved.cluesFound.length}/${Object.keys(CLUES).length}</span>
+            ${(saved.dailyStreak ?? 0) > 0 ? `<span class="stat-chip" style="color:var(--sunset-gold)">🔥 ${saved.dailyStreak}d</span>` : `<span class="stat-chip">🏆 ${saved.bestScore}</span>`}
           </div>
 
           <div class="season-dots" aria-label="Campaign days progress">
             ${ROUNDS.map((r, i) => {
-              const isDone = Boolean(saved.completedDays[r.id]);
+              const info = saved.completedDays[r.id];
+              const isDone = Boolean(info);
               const isCurrent = i === continueDay && !isDone;
-              return `<div class="season-dot ${isDone ? "done" : isCurrent ? "current" : ""}"><span>${r.shortDay}</span><span>${isDone ? "✓" : r.dateLabel}</span></div>`;
+              const medalIcon = info?.medal === "gold" ? "🥇" : info?.medal === "silver" ? "🥈" : info?.medal === "bronze" ? "🥉" : isDone ? "✓" : r.dateLabel;
+              const medalCls = info?.medal && info.medal !== "none" ? `medal-${info.medal}` : isDone ? "done" : isCurrent ? "current" : "";
+              return `<div class="season-dot ${medalCls}"><span>${r.shortDay}</span><span>${medalIcon}</span></div>`;
             }).join("")}
           </div>
 
@@ -409,17 +461,18 @@ export function mountApp(root) {
               ${hasProgress ? `▶ ${UI_TEXT.continueBtn} — ${escapeHtml(ROUNDS[continueDay].dayName)}` : `▶ ${UI_TEXT.startBtn}`}
             </button>
             <div class="title-sub-row">
-              <button class="btn btn-teal" style="padding:10px 10px;font-size:0.86rem" data-action="open-judge">🎯 ${UI_TEXT.selectDayBtn}</button>
-              <button class="btn btn-gold" style="padding:10px 10px;font-size:0.86rem" data-action="open-shop">🛒 ${UI_TEXT.shopBtn}</button>
+              <button class="btn btn-gold" style="padding:10px 8px;font-size:0.82rem" data-action="play-daily">📅 DAILY ${getTodayIstKey().slice(5)}</button>
+              <button class="btn btn-teal" style="padding:10px 8px;font-size:0.82rem" data-action="open-judge">🎯 ${UI_TEXT.selectDayBtn}</button>
             </div>
-            <div class="title-util-row">
-              <button class="btn btn-ghost" style="padding:9px 10px;font-size:0.82rem" data-action="open-case-board">📌 ${UI_TEXT.caseBoardBtn} (${saved.cluesFound.length}/${Object.keys(CLUES).length})</button>
-              ${
-                hasProgress
-                  ? `<button class="btn btn-ghost" style="padding:9px 12px;font-size:0.78rem" data-action="reset-save" aria-label="Reset campaign">↺ Reset</button>`
-                  : ""
-              }
+            <div class="title-sub-row">
+              <button class="btn btn-ghost" style="padding:9px 8px;font-size:0.8rem" data-action="open-shop">🛒 Shop</button>
+              <button class="btn btn-ghost" style="padding:9px 8px;font-size:0.8rem" data-action="open-case-board">📌 Board (${saved.cluesFound.length}/5)</button>
             </div>
+            ${
+              hasProgress
+                ? `<button class="btn btn-ghost" style="padding:6px 10px;min-height:44px;font-size:0.74rem;opacity:0.82" data-action="reset-save" aria-label="Reset campaign">↺ Reset Campaign</button>`
+                : ""
+            }
           </div>
         </div>
       </section>`;
@@ -805,6 +858,11 @@ export function mountApp(root) {
   }
 
   function renderTravelAnimScreen(snap) {
+    const dodgeHtml = activeTravelDodge
+      ? activeTravelDodge.dodged
+        ? `<div class="dodge-saved-pill">💨 DODGED! -${activeTravelDodge.saveMinutes}m saved!</div>`
+        : `<button class="dodge-overlay-btn" data-action="travel-dodge">${activeTravelDodge.icon} ${escapeHtml(activeTravelDodge.label)}<br/><span style="font-size:0.72rem">TAP TO DODGE (-${activeTravelDodge.saveMinutes}m)</span></button>`
+      : "";
     return `
       <section class="screen">
         ${renderHud(snap)}
@@ -812,12 +870,15 @@ export function mountApp(root) {
           <span class="mission-card-badge">ON THE MOVE</span>
           <h2 class="modal-title" style="margin-top:6px">${travelOptionActive?.icon || "🚌"} ${escapeHtml(travelOptionActive?.name || "Commuting")}</h2>
         </div>
-        ${renderTravelSceneSvg(travelOptionActive)}
+        <div style="position:relative">
+          ${renderTravelSceneSvg(travelOptionActive)}
+          ${dodgeHtml}
+        </div>
         <div style="padding:18px 16px;display:flex;flex-direction:column;gap:10px">
           <div class="progress-track">
             <div class="progress-fill" id="travel-progress-fill" style="width:${Math.round(travelProgress * 100)}%"></div>
           </div>
-          <p class="modal-sub" style="text-align:center">Weaving through Neon Mohalla traffic toward campus…</p>
+          <p class="modal-sub" style="text-align:center">Tap street hazards to dodge & shave 2 minutes off your arrival!</p>
         </div>
         ${snap.day?.activeEvent ? renderRoomOverlay(snap) : ""}
       </section>`;
@@ -871,7 +932,21 @@ export function mountApp(root) {
       <section class="screen">
         ${renderHud(snap)}
         <div class="report-wrap">
-          <div class="stamp-banner ${r.stampKey}">${escapeHtml(stampText)}</div>
+          <div class="stamp-banner ${r.stampKey}">${escapeHtml(stampText)} ${r.medal?.id && r.medal.id !== "none" ? r.medal.icon : ""}</div>
+
+          ${
+            r.beatChallengeResult
+              ? `<div class="challenge-banner" style="border-color:${r.beatChallengeResult.won ? "var(--success)" : "var(--danger)"};color:${r.beatChallengeResult.won ? "#a7f3d0" : "#ffc2cd"}">
+                  ${
+                    r.beatChallengeResult.won
+                      ? `⚔ CHALLENGE WON! Beat target ${escapeHtml(r.beatChallengeResult.targetLabel)}!`
+                      : `⚔ Target was ${escapeHtml(r.beatChallengeResult.targetLabel)} — missed by ${Math.abs(r.beatChallengeResult.diffMin)}m. Rematch!`
+                  }
+                 </div>`
+              : ""
+          }
+
+          ${r.emojiStrip ? `<div class="emoji-strip" aria-label="Morning summary emojis">${escapeHtml(r.emojiStrip)}</div>` : ""}
 
           <div class="status-quote-box">
             <div class="tile-label" style="color:var(--mohalla-teal)">Today's Status</div>
@@ -881,7 +956,7 @@ export function mountApp(root) {
           <div class="report-title-card">
             <div style="font-size:2.1rem;line-height:1">${r.title.icon}</div>
             <div>
-              <div style="font-family:var(--font-display);font-size:1.12rem;font-weight:900;color:var(--sunset-gold)">${escapeHtml(r.title.name)}</div>
+              <div style="font-family:var(--font-display);font-size:1.12rem;font-weight:900;color:var(--sunset-gold)">${escapeHtml(r.title.name)} ${r.medal?.id && r.medal.id !== "none" ? `• ${r.medal.label}` : ""}</div>
               <div class="modal-sub">${escapeHtml(r.title.description)}</div>
             </div>
           </div>
@@ -949,6 +1024,14 @@ export function mountApp(root) {
                 </div>`
               : ""
           }
+
+          <div class="panel-box">
+            <div class="tile-label">Attendance Status</div>
+            <div style="font-weight:900;margin-top:3px;font-size:0.95rem" class="${r.attendanceSafe ? "safe-text" : "risk-text"}">
+              🎓 ${r.attendanceBefore}% → ${r.attendanceAfter}% (${r.attendanceDelta >= 0 ? `+${r.attendanceDelta}` : r.attendanceDelta}%)
+              ${r.attendanceSafe ? " • SAFE ✓" : " • DEBARRED RISK!"}
+            </div>
+          </div>
 
           ${r.coachTip ? `<div class="coach-tip-box">💡 <strong>Coach Tip:</strong> ${escapeHtml(r.coachTip)}</div>` : ""}
         </div>
@@ -1058,7 +1141,9 @@ export function mountApp(root) {
                   <div style="font-weight:900;font-size:0.98rem">${escapeHtml(r.title)}</div>
                   <div class="modal-sub">${escapeHtml(r.lesson)}</div>
                 </div>
-                <span style="font-weight:900;color:var(--sunset-gold)">${done ? "✓" : "→"}</span>
+                <span style="font-weight:900;color:var(--sunset-gold)">${
+                  done?.medal === "gold" ? "🥇" : done?.medal === "silver" ? "🥈" : done?.medal === "bronze" ? "🥉" : done ? "✓" : "→"
+                }</span>
               </button>`;
           }).join("")}
         </div>
@@ -1136,13 +1221,17 @@ export function mountApp(root) {
   function runTravelAnimation(travelOpt, nextPhase) {
     travelOptionActive = travelOpt;
     travelProgress = 0;
+    const hazards = CONFIG.travelDodges || [];
+    activeTravelDodge = hazards.length
+      ? { ...hazards[Math.floor(Math.random() * hazards.length)], dodged: false }
+      : null;
     uiScreen = "travel_anim";
     render();
     sound.sfx.horn();
 
     if (travelTimer) clearInterval(travelTimer);
     const start = Date.now();
-    const duration = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 450 : 2100;
+    const duration = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 900 : 2800;
 
     travelTimer = setInterval(() => {
       const elapsed = Date.now() - start;
@@ -1238,6 +1327,37 @@ export function mountApp(root) {
       case "play-main": {
         sound.sfx.tap();
         startRound(Math.min(ROUNDS.length - 1, saved.currentDayIndex), false);
+        break;
+      }
+      case "play-daily": {
+        sound.sfx.combo();
+        const key = getTodayIstKey();
+        startRound(getDailyDayIndex(key), false, {
+          seed: `sc-daily-${key}`,
+          dailyDateKey: key,
+        });
+        break;
+      }
+      case "accept-challenge": {
+        if (!pendingChallenge) return;
+        sound.sfx.combo();
+        const ch = pendingChallenge;
+        pendingChallenge = null;
+        startRound(ch.dayIndex, true, {
+          seed: ch.seed,
+          challengeTargetMin: ch.targetMin,
+        });
+        break;
+      }
+      case "travel-dodge": {
+        if (!activeTravelDodge || activeTravelDodge.dodged || !session) return;
+        const res = session.applyTravelDodge(activeTravelDodge.saveMinutes);
+        if (res.ok) {
+          activeTravelDodge = { ...activeTravelDodge, dodged: true };
+          sound.sfx.combo();
+          addToast(`CLUTCH DODGE! -${res.savedMinutes} min!`, "good");
+          render();
+        }
         break;
       }
       case "open-judge": {
@@ -1426,7 +1546,10 @@ export function mountApp(root) {
           if (res.forgotId) {
             sound.sfx.error();
             triggerShake();
-            addToast("Wait… did you forget your ID card?!", "warn");
+            addToast(CONFIG.reactiveBanners?.forgotId || "Wait… did you forget your ID card?!", "warn");
+          } else if (res.taskId === "freshen" && res.modeId === "rushed") {
+            sound.sfx.success();
+            addToast(CONFIG.reactiveBanners?.rushedFreshen || "Speed shower!", "info");
           } else {
             sound.sfx.success();
           }
@@ -1552,6 +1675,11 @@ export function mountApp(root) {
       case "share-report": {
         const r = session.getSnapshot().day.report;
         const status = getMorningStatus(r);
+        const challengeUrl = buildChallengeUrl({
+          dayIndex: r.dayIndex ?? session.getSnapshot().day.dayIndex,
+          seed: session.getSeed(),
+          targetMin: r.arrivalMin,
+        });
         const caption = formatShareText({
           dayName: r.dayName,
           title: r.title.name,
@@ -1563,9 +1691,13 @@ export function mountApp(root) {
           status,
           score: r.score,
           coinsEarned: r.coinsEarned,
+          emojiStrip: r.emojiStrip,
+          medalIcon: r.medal?.id !== "none" ? r.medal?.icon : "",
+          attendancePct: r.attendanceAfter,
+          gameUrl: challengeUrl,
         });
         try {
-          const poster = await generateReportPosterBlob(r);
+          const poster = await generateReportPosterBlob(r, { gameUrl: challengeUrl });
           shareModal = { ...poster, caption };
           shareFallbackText = null;
           sound.sfx.cluePin();

@@ -16,6 +16,9 @@ export function createDefaultSave(config) {
     secretEndingUnlocked: false,
     finaleCompleted: false,
     bestScore: 0,
+    attendancePct: config.attendance?.startPct ?? 76,
+    dailyStreak: 0,
+    lastDailyDate: null,
   };
 }
 
@@ -40,6 +43,13 @@ export function sanitizeSave(raw, config) {
     secretEndingUnlocked: Boolean(raw.secretEndingUnlocked),
     finaleCompleted: Boolean(raw.finaleCompleted),
     bestScore: typeof raw.bestScore === "number" && Number.isFinite(raw.bestScore) && raw.bestScore >= 0 ? Math.round(raw.bestScore) : 0,
+    attendancePct:
+      typeof raw.attendancePct === "number" && Number.isFinite(raw.attendancePct)
+        ? Math.max(0, Math.min(100, Math.round(raw.attendancePct)))
+        : fallback.attendancePct,
+    dailyStreak:
+      Number.isInteger(raw.dailyStreak) && raw.dailyStreak >= 0 ? raw.dailyStreak : 0,
+    lastDailyDate: typeof raw.lastDailyDate === "string" ? raw.lastDailyDate : null,
   };
 }
 

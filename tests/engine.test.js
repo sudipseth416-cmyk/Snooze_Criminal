@@ -8,7 +8,7 @@ import { createGameSession } from "../src/engine/engine.js";
 import { isOnTime, scaleTaskMinutes, formatTime } from "../src/engine/clock.js";
 import { loadSave, persistSave, clearSave, createDefaultSave } from "../src/engine/save.js";
 import { validateGameData } from "../src/engine/validate.js";
-import { getMorningStatus, formatShareText } from "../src/data/text.js";
+import { getMorningStatus, formatShareText, buildChallengeUrl } from "../src/data/text.js";
 
 function makeSession(overrides = {}) {
   return createGameSession({
@@ -282,4 +282,93 @@ test("WhatsApp status and share caption are structured and spoiler-free", () => 
   assert.match(caption, /Snooze Criminal/);
   assert.match(caption, /github\.io\/Snooze_Criminal/);
   assert.doesNotMatch(caption, /late-night self/i);
+});
+
+test("attendance tracker, medals, emoji strip, and daily streak work accurately", () => {
+  const s = createGameSession({
+    seed: "sc-daily-2026-12-22",
+    config: CONFIG,
+    rounds: ROUNDS,
+    events: EXTRA_EVENTS,
+    clues: CLUES,
+    titles: TITLES,
+    suspects: SUSPECTS,
+    nightPrepChoices: NIGHT_PREP_CHOICES,
+    dailyDateKey: "2026-12-22",
+  });
+  s.startDay(2); // Day 3
+  s.setGuessArrival(655);
+  s.performTask("tiffin", "proper");
+  s.tickIdle(8); // 9:42 water window active
+  s.fillWater();
+  while (s.getSnapshot().day.activeEvent) {
+    const ev = s.getSnapshot().day.activeEvent;
+    s.chooseEventOption(ev.id, ev.choices[0].id);
+  }
+  s.inspectClue();
+  s.selectTravel("bus");
+  while (s.getSnapshot().day.activeEvent) {
+    const ev = s.getSnapshot().day.activeEvent;
+    s.chooseEventOption(ev.id, ev.choices[0].id);
+  }
+  const r = s.getSnapshot().day.report;
+  assert.equal(r.attendanceBefore, 76);
+  assert.equal(r.attendanceAfter, 78);
+  assert.equal(r.attendanceSafe, true);
+  assert.equal(r.medal.id, "gold");
+  assert.match(r.emojiStrip, /🔍✅/);
+  assert.equal(s.getSave().dailyStreak, 1);
+  assert.equal(s.getSave().lastDailyDate, "2026-12-22");
+
+  // Replaying same date key should not double-increment streak
+  const s2 = createGameSession({
+    seed: "sc-daily-2026-12-22",
+    config: CONFIG,
+    rounds: ROUNDS,
+    events: EXTRA_EVENTS,
+    clues: CLUES,
+    titles: TITLES,
+    suspects: SUSPECTS,
+    nightPrepChoices: NIGHT_PREP_CHOICES,
+    saveData: s.getSave(),
+    dailyDateKey: "2026-12-22",
+  });
+  s2.startDay(0);
+  s2.setGuessArrival(650);
+  s2.resolveSnooze({ caught: true });
+  s2.selectTravel("bus");
+  assert.equal(s2.getSave().dailyStreak, 1);
+});
+
+test("travel dodge saves 2 minutes and can flip a late arrival into an on-time win", () => {
+  const s = makeSession({ seed: "dodge-test" });
+  s.startDay(2); // Day 3
+  s.setGuessArrival(660);
+  s.tickIdle(52); // 10:22 AM (622)
+  s.selectTravel("bus"); // +40m => 11:02 AM (662, late!)
+  while (s.getSnapshot().day.activeEvent) {
+    const ev = s.getSnapshot().day.activeEvent;
+    s.chooseEventOption(ev.id, ev.choices[0].id);
+  }
+  assert.equal(s.getSnapshot().day.report.onTime, false);
+  assert.equal(s.getSnapshot().day.report.attendanceAfter, 72);
+
+  const dodge = s.applyTravelDodge(2);
+  assert.equal(dodge.ok, true);
+  const after = s.getSnapshot().day.report;
+  assert.equal(after.arrivalMin, 660);
+  assert.equal(after.onTime, true);
+  assert.equal(after.attendanceAfter, 78);
+  assert.equal(s.getSave().attendancePct, 78);
+  assert.match(after.emojiStrip, /💨/);
+
+  // Double dodge blocked
+  assert.equal(s.applyTravelDodge(2).ok, false);
+
+  // Challenge URL round-trip
+  const url = buildChallengeUrl({ dayIndex: 2, seed: "dodge-test", targetMin: 660 });
+  const parsed = new URL(url);
+  assert.equal(parsed.searchParams.get("day"), "2");
+  assert.equal(parsed.searchParams.get("seed"), "dodge-test");
+  assert.equal(parsed.searchParams.get("beat"), "660");
 });

@@ -19,6 +19,39 @@ export function pickEarnedTitle(context, titles) {
   return sorted.find((t) => t.match(context)) ?? sorted[sorted.length - 1];
 }
 
+export function computeMedal({ onTime, clueCollected, bonusAchieved, secretEnding }) {
+  if (secretEnding || (onTime && clueCollected && bonusAchieved)) {
+    return { id: "gold", icon: "🥇", label: "GOLD" };
+  }
+  if (onTime && (clueCollected || bonusAchieved)) {
+    return { id: "silver", icon: "🥈", label: "SILVER" };
+  }
+  if (onTime) {
+    return { id: "bronze", icon: "🥉", label: "BRONZE" };
+  }
+  return { id: "none", icon: "⏰", label: "LATE" };
+}
+
+export function buildEmojiStrip(dayState, config) {
+  const parts = [];
+  if (dayState.secretEnding) return "📅😴👑";
+  if (dayState.snooze) parts.push(dayState.snoozeCount > 0 ? "⏰💤" : "⏰💥");
+  const rStatus = dayState.rice?.status;
+  if (rStatus === "collected") parts.push("🍚✅");
+  else if (rStatus === "burnt") parts.push("🍚🔥");
+  else if (dayState.completedTasks?.tiffin?.modeId === "rushed") parts.push("🍞");
+  const freshen = dayState.completedTasks?.freshen;
+  if (freshen?.proper) parts.push("🚿✅");
+  else if (freshen?.modeId === "rushed") parts.push("🚿⚡");
+  else if (freshen?.modeId === "skip") parts.push("🚿❌");
+  parts.push(dayState.clueCollected ? "🔍✅" : "🔍⬜");
+  if (dayState.forgotId) parts.push("🪪❌");
+  const tr = (config.travelOptions || []).find((t) => t.id === dayState.travelChoiceId);
+  if (tr) parts.push(tr.icon);
+  if (dayState.travelDodged) parts.push("💨");
+  return parts.join(" ");
+}
+
 export function calculateReport({ dayState, round, config, titles, totalClues }) {
   const onTime = dayState.secretEnding ? true : isOnTime(dayState.arrivalMin, config.classTimeMin);
   const lateMin = onTime ? 0 : Math.max(0, dayState.arrivalMin - config.classTimeMin);
@@ -115,8 +148,31 @@ export function calculateReport({ dayState, round, config, titles, totalClues })
   if (dayState.secretEnding) stampKey = "legend";
   else if (round.hasFinale && dayState.gateRevealed) stampKey = "gateShut";
 
+  const medal = computeMedal({
+    onTime,
+    clueCollected: dayState.clueCollected,
+    bonusAchieved: Boolean(bonusObjectiveResult?.achieved),
+    secretEnding: dayState.secretEnding,
+  });
+  const emojiStrip = buildEmojiStrip(dayState, config);
+  const attCfg = config.attendance ?? { startPct: 76, onTimeDelta: 2, lateDelta: -4, secretDelta: 0, safeThreshold: 75, minPct: 0, maxPct: 100 };
+  const attendanceBefore = dayState.attendanceBefore ?? attCfg.startPct;
+  const attendanceDelta = dayState.secretEnding ? attCfg.secretDelta : onTime ? attCfg.onTimeDelta : attCfg.lateDelta;
+  const attendanceAfter = Math.max(attCfg.minPct, Math.min(attCfg.maxPct, attendanceBefore + attendanceDelta));
+  const beatTargetMin = dayState.challengeTargetMin ?? null;
+  const beatChallengeResult =
+    beatTargetMin !== null
+      ? {
+          targetMin: beatTargetMin,
+          targetLabel: formatTime(beatTargetMin),
+          won: dayState.arrivalMin < beatTargetMin || (dayState.arrivalMin === beatTargetMin && onTime),
+          diffMin: beatTargetMin - dayState.arrivalMin,
+        }
+      : null;
+
   return {
     dayId: round.id,
+    dayIndex: dayState.dayIndex,
     dayName: round.dayName,
     roundTitle: round.title,
     lesson: round.lesson,
@@ -134,6 +190,14 @@ export function calculateReport({ dayState, round, config, titles, totalClues })
     maxComboStreak: dayState.maxComboStreak ?? 0,
     score,
     title,
+    medal,
+    emojiStrip,
+    attendanceBefore,
+    attendanceAfter,
+    attendanceDelta,
+    attendanceSafe: attendanceAfter >= attCfg.safeThreshold,
+    travelDodged: Boolean(dayState.travelDodged),
+    beatChallengeResult,
     biggestTimeWaster,
     timeBreakdown,
     coachTip,
