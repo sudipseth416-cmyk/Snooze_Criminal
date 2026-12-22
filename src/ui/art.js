@@ -215,6 +215,10 @@ export function renderRoomSvg({ day, round, clue }) {
   const clueSpot = !day.clueCollected && clue ? clue.spot : null;
   const deadlineHot = day.deadlineTask && !day.deadlineTask.missed && !done[day.deadlineTask.taskId];
   const isSunday = Boolean(round.hasCalendarSecret);
+  const clockMin = Number.isFinite(day.clockMin) ? day.clockMin : 570;
+  const isUrgent = clockMin >= 645;
+  const minAngle = ((clockMin % 60) / 60) * 360;
+  const hourAngle = (((clockMin / 60) % 12) / 12) * 360;
 
   const sparkle = (x, y, label) => `
     <g class="clue-sparkle" transform="translate(${x}, ${y})">
@@ -274,6 +278,14 @@ export function renderRoomSvg({ day, round, clue }) {
       <rect x="132" y="54" width="96" height="74" rx="4" fill="url(#winSky)" stroke="#230d38" stroke-width="5"/>
       <circle cx="180" cy="96" r="18" fill="#ffe66d" opacity="0.9"/>
       <path d="M132 108 L152 98 L168 106 L190 92 L228 108 L228 128 L132 128 Z" fill="#2b1040"/>
+      ${
+        deadlineHot
+          ? `<g transform="translate(152, 108)">
+              <rect width="38" height="14" rx="3" fill="#ff3b5c" stroke="#ffd95a" stroke-width="1"/>
+              <circle cx="8" cy="14" r="3" fill="#111"/><circle cx="30" cy="14" r="3" fill="#111"/>
+             </g>`
+          : ""
+      }
       <!-- Iron grill -->
       <g stroke="#210d35" stroke-width="2.5">
         <line x1="156" y1="54" x2="156" y2="128"/>
@@ -281,6 +293,14 @@ export function renderRoomSvg({ day, round, clue }) {
         <line x1="204" y1="54" x2="204" y2="128"/>
         <line x1="132" y1="90" x2="228" y2="90"/>
       </g>
+    </g>
+
+    <!-- Live Analog Wall Clock synced to game minutes -->
+    <g transform="translate(103, 52)">
+      <circle r="16" fill="${isUrgent ? "#450a18" : "#fff6ea"}" stroke="${isUrgent ? "#ff3b5c" : "#ff8c3b"}" stroke-width="3"/>
+      <circle r="2" fill="${isUrgent ? "#fff" : "#1e1033"}"/>
+      <line x1="0" y1="0" x2="0" y2="-8" stroke="${isUrgent ? "#ffd95a" : "#1e1033"}" stroke-width="2.4" stroke-linecap="round" transform="rotate(${hourAngle.toFixed(1)})"/>
+      <line x1="0" y1="0" x2="0" y2="-11.5" stroke="${isUrgent ? "#ff4fa3" : "#e11d48"}" stroke-width="1.8" stroke-linecap="round" transform="rotate(${minAngle.toFixed(1)})"/>
     </g>
 
     <!-- Mosaic Terrazzo Floor -->
@@ -294,8 +314,14 @@ export function renderRoomSvg({ day, round, clue }) {
       <line x1="216" y1="250" x2="228" y2="350"/>
       <line x1="288" y1="250" x2="322" y2="350"/>
     </g>
-    <!-- Diagonal Sunset Light Beam -->
+    <!-- Diagonal Sunset Light Beam + Floating Dust Motes -->
     <polygon points="132,128 228,128 310,335 76,335" fill="url(#sunBeam)" pointer-events="none"/>
+    ${isUrgent ? `<rect x="0" y="0" width="360" height="350" fill="#ff1e56" opacity="0.09" pointer-events="none"/>` : ""}
+    <g fill="#fff3b0" pointer-events="none">
+      <circle class="dust-mote" cx="152" cy="176" r="1.8" opacity="0.7"/>
+      <circle class="dust-mote delay" cx="204" cy="202" r="1.5" opacity="0.6"/>
+      <circle class="dust-mote delay2" cx="174" cy="228" r="2.1" opacity="0.55"/>
+    </g>
 
     <!-- Framed Retro Poster -->
     <g transform="translate(88, 66)">
@@ -511,4 +537,52 @@ export function renderTravelSceneSvg(travelOption) {
 
     <div class="rider-layer" style="font-size:3.8rem;transform:scaleX(-1)" aria-hidden="true">${ride}</div>
   </div>`;
+}
+
+export function renderCaseBoardSvg(cluesFoundIds = [], cluesMap = {}, revealed = false) {
+  const orderedIds = Object.keys(cluesMap);
+  const coords = [
+    { x: 64, y: 62 },
+    { x: 256, y: 62 },
+    { x: 56, y: 176 },
+    { x: 264, y: 176 },
+    { x: 160, y: 238 },
+  ];
+  const center = { x: 160, y: 132 };
+
+  const yarns = orderedIds
+    .map((id, i) => {
+      const p = coords[i];
+      const found = cluesFoundIds.includes(id);
+      return `<line x1="${p.x}" y1="${p.y}" x2="${center.x}" y2="${center.y}" stroke="${found ? "#ff3b5c" : "#64748b"}" stroke-width="${found ? 2.5 : 1.5}" stroke-dasharray="${found ? "none" : "4 4"}" opacity="${found ? 0.92 : 0.45}"/>`;
+    })
+    .join("");
+
+  const pins = orderedIds
+    .map((id, i) => {
+      const p = coords[i];
+      const clue = cluesMap[id];
+      const found = cluesFoundIds.includes(id);
+      return `
+        <g transform="translate(${p.x}, ${p.y})">
+          <rect x="-42" y="-26" width="84" height="52" rx="6" fill="${found ? "#fff6ea" : "#24143c"}" stroke="${found ? "#ff8c3b" : "#475569"}" stroke-width="2"/>
+          <circle cx="0" cy="-24" r="4.5" fill="${found ? "#ff3b5c" : "#64748b"}"/>
+          <text y="-2" text-anchor="middle" font-size="18">${found ? clue.icon : "❓"}</text>
+          <text y="16" text-anchor="middle" fill="${found ? "#1b0d33" : "#94a3b8"}" font-size="8" font-weight="900">${found ? clue.shortLabel.toUpperCase() : `DAY ${clue.day}`}</text>
+        </g>`;
+    })
+    .join("");
+
+  return `
+  <svg viewBox="0 0 320 282" width="100%" role="img" aria-label="Detective Case Board linking collected clues to the culprit">
+    <rect width="320" height="282" rx="14" fill="#2c1638" stroke="#ff8c3b" stroke-width="3"/>
+    <rect x="8" y="8" width="304" height="266" rx="10" fill="#3a1c42" opacity="0.6"/>
+    ${yarns}
+    <g transform="translate(${center.x}, ${center.y})">
+      <circle r="38" fill="${revealed ? "#ffd95a" : "#160926"}" stroke="${revealed ? "#ff3b5c" : "#ff4fa3"}" stroke-width="3.5"/>
+      <text y="8" text-anchor="middle" font-size="28">${revealed ? "🪞" : "🕵️"}</text>
+      <text y="26" text-anchor="middle" fill="${revealed ? "#1d0d33" : "#ffd95a"}" font-size="8.5" font-weight="900">${revealed ? "IT'S ME!" : "CULPRIT?"}</text>
+    </g>
+    ${pins}
+  </svg>`;
 }

@@ -557,6 +557,130 @@ button:focus-visible {
   animation-delay: 0.7s;
 }
 
+@keyframes dustFloat {
+  0%, 100% { transform: translate(0, 0); opacity: 0.35; }
+  50% { transform: translate(6px, -12px); opacity: 0.9; }
+}
+
+.dust-mote {
+  animation: dustFloat 4.2s ease-in-out infinite;
+}
+.dust-mote.delay { animation-delay: 1.4s; }
+.dust-mote.delay2 { animation-delay: 2.8s; }
+
+/* Season Timeline Dots */
+.season-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.season-dot {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(20, 11, 41, 0.78);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--muted);
+  line-height: 1.1;
+}
+
+.season-dot.done {
+  border-color: var(--success);
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.22);
+}
+
+.season-dot.current {
+  border-color: var(--sunset-gold);
+  color: var(--sunset-gold);
+  box-shadow: 0 0 12px rgba(255, 217, 90, 0.45);
+}
+
+/* Flashback Banner */
+.flashback-banner {
+  background: rgba(255, 79, 163, 0.14);
+  border-left: 4px solid var(--sunset-pink);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  font-style: italic;
+  color: #ffe4f1;
+}
+
+/* Streak Badge */
+.live-chip.combo {
+  background: rgba(255, 217, 90, 0.22);
+  border-color: var(--sunset-gold);
+  color: var(--sunset-gold);
+}
+
+/* Time Breakdown Bars */
+.bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.bar-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--mohalla-teal), var(--sunset-orange), var(--sunset-pink));
+}
+
+.coach-tip-box {
+  background: rgba(45, 212, 191, 0.12);
+  border: 1.5px solid rgba(45, 212, 191, 0.45);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  line-height: 1.38;
+  color: #ccfbf1;
+}
+
+.polaroid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.polaroid-card {
+  background: rgba(20, 11, 41, 0.84);
+  border: 1.5px solid rgba(255, 140, 59, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.polaroid-card.locked {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
 /* Floating feedback toast */
 .toast-layer {
   position: absolute;

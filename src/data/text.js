@@ -44,8 +44,11 @@ export const UI_TEXT = {
   secretCalendarSleepBtn: "Go Back to Sleep 😴",
   secretCalendarIgnoreBtn: "Still Panic & Go!",
   nightPrepTitle: "Saturday Night — 11:45 PM",
-  nightPrepSubtitle: "Pick 2 actions before bed. Every choice shapes Sunday morning!",
+  nightPrepSubtitle: "Pick up to 3 actions before bed. Every choice shapes Sunday morning!",
   nightPrepDoneBtn: "SLEEP & FACE SUNDAY",
+  caseBoardBtn: "CASE BOARD",
+  caseBoardTitle: "Snooze Criminal — Case Board",
+  caseBoardSubtitle: "Pin every clue from Wed–Sun to expose the 2 AM culprit.",
   accusationTitle: "Case Closed? Accuse the Culprit!",
   accusationSubtitle: "Based on the clues you gathered, who is the Snooze Criminal?",
 };

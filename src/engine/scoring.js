@@ -32,13 +32,33 @@ export function calculateReport({ dayState, round, config, titles, totalClues })
     !dayState.secretEnding && onTime && guessDiffMin !== null && guessDiffMin <= config.rewards.guessToleranceMin
       ? config.rewards.perfectGuessBonusCoins
       : 0;
-  const coinsEarned = onTimeCoins + properChoreCoins + clueCoins + guessCoins;
+
+  const comboCoins = Math.min(
+    config.combo?.maxStreakCoins ?? 25,
+    (dayState.maxComboStreak ?? 0) * (config.combo?.bonusCoinsPerStreak ?? 5)
+  );
+
+  let bonusObjectiveResult = null;
+  let bonusCoins = 0;
+  if (round.bonusObjective && typeof round.bonusObjective.check === "function") {
+    const achieved = Boolean(round.bonusObjective.check(dayState));
+    bonusCoins = achieved ? round.bonusObjective.rewardCoins ?? 0 : 0;
+    bonusObjectiveResult = {
+      id: round.bonusObjective.id,
+      label: round.bonusObjective.label,
+      rewardCoins: round.bonusObjective.rewardCoins ?? 0,
+      achieved,
+    };
+  }
+
+  const coinsEarned = onTimeCoins + properChoreCoins + clueCoins + guessCoins + comboCoins + bonusCoins;
 
   let score = dayState.scoreDelta;
   if (dayState.secretEnding) {
     score = config.scoring.secretEndingScore;
   } else {
     score += properChoreCount * config.scoring.properChoreBonus;
+    score += (dayState.maxComboStreak ?? 0) * (config.combo?.scorePerStreak ?? 8);
     score += onTime
       ? config.scoring.onTimeBonus
       : -config.scoring.lateBasePenalty - Math.min(config.scoring.lateMaxPenalty, lateMin * config.scoring.latePerMinPenalty);
@@ -69,6 +89,23 @@ export function calculateReport({ dayState, round, config, titles, totalClues })
   };
   const title = pickEarnedTitle(titleCtx, titles);
   const biggestTimeWaster = findBiggestTimeWaster(dayState.timeBuckets);
+  const totalMinutesSpent = Math.max(
+    1,
+    Object.values(dayState.timeBuckets || {}).reduce((acc, v) => acc + v, 0)
+  );
+  const timeBreakdown = Object.entries(dayState.timeBuckets || {})
+    .filter(([, mins]) => mins > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([label, minutes]) => ({
+      label,
+      minutes: Math.round(minutes),
+      pct: Math.round((minutes / totalMinutesSpent) * 100),
+    }));
+  const coachTip =
+    config.coachTips?.[biggestTimeWaster.label] ??
+    config.coachTips?.default ??
+    "Stack passive chores with active ones to beat 11:00 AM.";
 
   let stampKey = onTime ? "reached" : "busted";
   if (dayState.secretEnding) stampKey = "legend";
@@ -88,10 +125,14 @@ export function calculateReport({ dayState, round, config, titles, totalClues })
     guessDiffMin,
     properChoreCount,
     coinsEarned,
-    coinBreakdown: { onTimeCoins, properChoreCoins, clueCoins, guessCoins },
+    coinBreakdown: { onTimeCoins, properChoreCoins, clueCoins, guessCoins, comboCoins, bonusCoins },
+    bonusObjective: bonusObjectiveResult,
+    maxComboStreak: dayState.maxComboStreak ?? 0,
     score,
     title,
     biggestTimeWaster,
+    timeBreakdown,
+    coachTip,
     clueCollected: dayState.clueCollected,
     cluesFoundTotal: dayState.cluesFoundSnapshot,
     totalClues,

@@ -195,3 +195,65 @@ test("data validator rejects broken data with clear error messages", () => {
     /nonexistent/
   );
 });
+
+test("gear upgrades apply flask shield, id lanyard immunity, and powerbank threshold", () => {
+  const s = makeSession({
+    saveData: {
+      ...createDefaultSave(CONFIG),
+      coins: 500,
+      inventory: ["flask", "id_lanyard", "powerbank"],
+    },
+  });
+  s.startDay(0);
+  s.setGuessArrival(655);
+  s.resolveSnooze({ caught: true });
+
+  // Flask shields first 10 energy drain
+  assert.equal(s.getSnapshot().day.energy, 100);
+  s.performTask("clean", "proper"); // -10 energy absorbed by flask
+  assert.equal(s.getSnapshot().day.energy, 100);
+
+  // Drain Mom's call triggered after action 1
+  if (s.getSnapshot().day.activeEvent) {
+    const ev = s.getSnapshot().day.activeEvent;
+    s.chooseEventOption(ev.id, ev.choices[0].id);
+  }
+
+  // Spare ID Lanyard prevents ID forget even on skip
+  const dress = s.performTask("dress", "skip");
+  assert.equal(dress.ok, true);
+  assert.equal(dress.forgotId, false);
+  assert.equal(s.getSnapshot().day.forgotId, false);
+});
+
+test("momentum streak, bonus objective, time breakdown, and coach tip populate report", () => {
+  const s = makeSession({ seed: "combo-seed" });
+  s.startDay(2); // Day 3: catch water window bonus
+  s.setGuessArrival(655);
+  s.performTask("tiffin", "proper"); // combo 1
+  s.tickIdle(8); // 9:34 -> 9:42 (water window active!)
+  assert.equal(s.getSnapshot().day.waterWindow.status, "active");
+  const water = s.fillWater(); // combo 2
+  assert.equal(water.ok, true);
+  // Drain roommate bathroom event if triggered after action 2
+  while (s.getSnapshot().day.activeEvent) {
+    const ev = s.getSnapshot().day.activeEvent;
+    s.chooseEventOption(ev.id, ev.choices[0].id);
+  }
+  s.inspectClue(); // combo 3
+  const tr = s.selectTravel("bus");
+  assert.equal(tr.ok, true);
+  let guard = 0;
+  while (s.getSnapshot().day.activeEvent && guard < 10) {
+    const ev = s.getSnapshot().day.activeEvent;
+    s.chooseEventOption(ev.id, ev.choices[0].id);
+    guard += 1;
+  }
+  const report = s.getSnapshot().day.report;
+  assert.ok(report);
+  assert.ok(report.maxComboStreak >= 3);
+  assert.equal(report.bonusObjective.achieved, true);
+  assert.equal(report.coinBreakdown.bonusCoins, 35);
+  assert.ok(Array.isArray(report.timeBreakdown) && report.timeBreakdown.length > 0);
+  assert.equal(typeof report.coachTip, "string");
+});

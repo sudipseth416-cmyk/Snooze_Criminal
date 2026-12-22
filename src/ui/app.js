@@ -8,6 +8,7 @@ import { formatTime } from "../engine/clock.js";
 import { loadSave, persistSave, clearSave } from "../engine/save.js";
 import { createSoundEngine } from "./sound.js";
 import {
+  renderCaseBoardSvg,
   renderMiniMapSvg,
   renderPortraitSvg,
   renderRoomSvg,
@@ -59,6 +60,7 @@ export function mountApp(root) {
   let previousRiceStatus = "idle";
   let previousWaterStatus = "waiting";
   let returnScreenFromShop = "title";
+  let returnScreenFromCaseBoard = "title";
 
   function newSeed() {
     return `sc-${Date.now()}-${Math.floor(Math.random() * 1e6)}`;
@@ -297,6 +299,13 @@ export function mountApp(root) {
             <span class="stat-chip">🔍 ${saved.cluesFound.length}/${Object.keys(CLUES).length} Clues</span>
             <span class="stat-chip">🏆 Best ${saved.bestScore}</span>
           </div>
+          <div class="season-dots" aria-label="Campaign days progress">
+            ${ROUNDS.map((r, i) => {
+              const isDone = Boolean(saved.completedDays[r.id]);
+              const isCurrent = i === continueDay && !isDone;
+              return `<div class="season-dot ${isDone ? "done" : isCurrent ? "current" : ""}"><span>${r.shortDay}</span><span>${isDone ? "✓" : r.dateLabel}</span></div>`;
+            }).join("")}
+          </div>
         </div>
 
         <div class="title-actions">
@@ -307,6 +316,7 @@ export function mountApp(root) {
             <button class="btn btn-teal" data-action="open-judge">🎯 ${UI_TEXT.selectDayBtn}</button>
             <button class="btn btn-gold" data-action="open-shop">🛒 ${UI_TEXT.shopBtn}</button>
           </div>
+          <button class="btn btn-ghost" data-action="open-case-board">📌 ${UI_TEXT.caseBoardBtn} (${saved.cluesFound.length}/${Object.keys(CLUES).length})</button>
           ${
             hasProgress
               ? `<button class="btn btn-ghost" style="font-size:0.78rem;min-height:44px" data-action="reset-save">↺ Reset Campaign</button>`
@@ -366,7 +376,7 @@ export function mountApp(root) {
         </div>
 
         <button class="btn btn-primary" data-action="confirm-night-prep" ${nightPrepSelected.length === 0 ? "disabled" : ""}>
-          ${escapeHtml(UI_TEXT.nightPrepDoneBtn)} (${nightPrepSelected.length}/2)
+          ${escapeHtml(UI_TEXT.nightPrepDoneBtn)} (${nightPrepSelected.length}/3)
         </button>
       </section>`;
   }
@@ -383,6 +393,8 @@ export function mountApp(root) {
           </div>
           <h2 class="modal-title" style="font-size:1.55rem;margin-top:10px">${escapeHtml(round.title)}</h2>
           <p class="modal-sub" style="margin-top:6px;font-size:0.9rem">${escapeHtml(round.tagline)}</p>
+          ${round.flashback ? `<div class="flashback-banner" style="margin-top:8px">🎞️ ${escapeHtml(round.flashback)}</div>` : ""}
+          ${round.bonusObjective ? `<div class="modal-sub" style="margin-top:6px;color:var(--sunset-gold)"><strong>Bonus (+₹${round.bonusObjective.rewardCoins}):</strong> ${escapeHtml(round.bonusObjective.label)}</div>` : ""}
           ${
             pen.searchExtraMin > 0 || pen.extraCleanMin > 0
               ? `<div class="panel-box" style="margin-top:10px;border-color:var(--danger);font-size:0.8rem">
@@ -471,6 +483,10 @@ export function mountApp(root) {
       alerts.push(`<span class="live-chip deadline">🚛 Van leaves ${escapeHtml(formatTime(day.deadlineTask.deadlineMin))}</span>`);
     }
 
+    if ((day.comboStreak ?? 0) >= 2) {
+      alerts.push(`<span class="live-chip combo">🔥 x${day.comboStreak} Flow!</span>`);
+    }
+
     const done = day.completedTasks;
 
     return `
@@ -490,6 +506,7 @@ export function mountApp(root) {
           <div class="character-strip">
             <div class="mini-portrait">${renderPortraitSvg("You", day.mood)}</div>
             <div class="speech-line">${escapeHtml(statusLine)}</div>
+            <button class="icon-btn" style="font-size:0.9rem" data-action="open-case-board" aria-label="Open case board">📌</button>
             ${
               clue && !day.clueCollected
                 ? `<button class="btn btn-gold" style="padding:6px 10px;font-size:0.74rem;min-height:44px" data-action="inspect-clue">🔍 Clue</button>`
@@ -742,6 +759,10 @@ export function mountApp(root) {
           <p class="modal-sub" style="margin-top:6px;color:var(--mohalla-teal)">Clues collected: ${snap.day.cluesFoundSnapshot}/${Object.keys(CLUES).length}</p>
         </div>
 
+        <div style="max-width:260px;margin:0 auto;width:100%">
+          ${renderCaseBoardSvg(judgeMode ? Object.keys(CLUES).slice(0, snap.day.cluesFoundSnapshot) : saved.cluesFound, CLUES, false)}
+        </div>
+
         <div class="suspect-grid">
           ${SUSPECTS.map(
             (s) => `
@@ -806,8 +827,38 @@ export function mountApp(root) {
           <div class="panel-box">
             <div class="tile-label">Biggest Time Waster</div>
             <div style="font-weight:900;margin-top:3px">${escapeHtml(r.biggestTimeWaster.label)} (${r.biggestTimeWaster.minutes} min)</div>
-            <div class="modal-sub" style="margin-top:6px">Lesson: <strong>${escapeHtml(r.lesson)}</strong> • Clues: ${r.cluesFoundTotal}/${r.totalClues}</div>
+            <div class="modal-sub" style="margin-top:4px">
+              Lesson: <strong>${escapeHtml(r.lesson)}</strong> • Clues: ${r.cluesFoundTotal}/${r.totalClues} • Peak Flow: 🔥 x${r.maxComboStreak ?? 0}
+            </div>
+            ${
+              r.timeBreakdown?.length
+                ? `<div style="margin-top:8px">
+                    ${r.timeBreakdown
+                      .map(
+                        (b) => `
+                        <div class="bar-row">
+                          <div class="bar-meta"><span>${escapeHtml(b.label)}</span><span>${b.minutes}m (${b.pct}%)</span></div>
+                          <div class="bar-track"><div class="bar-fill" style="width:${b.pct}%"></div></div>
+                        </div>`
+                      )
+                      .join("")}
+                   </div>`
+                : ""
+            }
           </div>
+
+          ${
+            r.bonusObjective
+              ? `<div class="panel-box" style="border-color:${r.bonusObjective.achieved ? "var(--success)" : "rgba(255,255,255,0.18)"}">
+                  <div class="tile-label">Daily Bonus Challenge</div>
+                  <div style="font-weight:800;margin-top:3px;color:${r.bonusObjective.achieved ? "var(--success)" : "var(--muted)"}">
+                    ${r.bonusObjective.achieved ? `✓ COMPLETED (+₹${r.bonusObjective.rewardCoins})` : `✗ ${escapeHtml(r.bonusObjective.label)}`}
+                  </div>
+                </div>`
+              : ""
+          }
+
+          ${r.coachTip ? `<div class="coach-tip-box">💡 <strong>Coach Tip:</strong> ${escapeHtml(r.coachTip)}</div>` : ""}
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button class="btn btn-teal" data-action="share-report">📤 Share</button>
@@ -905,6 +956,42 @@ export function mountApp(root) {
       </section>`;
   }
 
+  function renderCaseBoardScreen() {
+    const clueList = Object.values(CLUES);
+    const revealed = Boolean(saved.finaleCompleted || saved.secretEndingUnlocked);
+    return `
+      <section class="screen screen-pad">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="mission-card-badge">DETECTIVE FILE</span>
+            <span class="stat-chip">🔍 ${saved.cluesFound.length}/${clueList.length}</span>
+          </div>
+          <h2 class="modal-title" style="font-size:1.45rem;margin-top:8px">${escapeHtml(UI_TEXT.caseBoardTitle)}</h2>
+          <p class="modal-sub">${escapeHtml(UI_TEXT.caseBoardSubtitle)}</p>
+        </div>
+
+        ${renderCaseBoardSvg(saved.cluesFound, CLUES, revealed)}
+
+        <div class="polaroid-list">
+          ${clueList
+            .map((c) => {
+              const found = saved.cluesFound.includes(c.id);
+              return `
+                <div class="polaroid-card ${found ? "" : "locked"}">
+                  <div style="font-size:1.8rem">${found ? c.icon : "🔒"}</div>
+                  <div>
+                    <div style="font-weight:900;font-size:0.88rem">${found ? escapeHtml(c.title) : `Missing Clue — Day ${c.day}`}</div>
+                    <div class="modal-sub">${found ? escapeHtml(c.summary) : "Replay that day and tap the glowing sparkle!"}</div>
+                  </div>
+                </div>`;
+            })
+            .join("")}
+        </div>
+
+        <button class="btn btn-primary" data-action="close-case-board">← Back</button>
+      </section>`;
+  }
+
   function render() {
     let html = "";
     const snap = session ? session.getSnapshot() : { save: saved, day: null, round: null, urgent: false, clockLabel: "9:30 AM", travelOptions: [] };
@@ -920,6 +1007,7 @@ export function mountApp(root) {
     else if (uiScreen === "accusation") html = renderAccusationScreen(snap);
     else if (uiScreen === "report") html = renderReportScreen(snap);
     else if (uiScreen === "shop") html = renderShopScreen();
+    else if (uiScreen === "case_board") html = renderCaseBoardScreen();
     else if (uiScreen === "judge_select") html = renderJudgeSelectScreen();
 
     root.innerHTML = html;
@@ -1057,6 +1145,19 @@ export function mountApp(root) {
         render();
         break;
       }
+      case "open-case-board": {
+        sound.sfx.cluePin();
+        returnScreenFromCaseBoard = uiScreen;
+        uiScreen = "case_board";
+        render();
+        break;
+      }
+      case "close-case-board": {
+        sound.sfx.tap();
+        uiScreen = returnScreenFromCaseBoard;
+        render();
+        break;
+      }
       case "buy-item": {
         const itemId = actionEl.dataset.itemId;
         if (!session) {
@@ -1127,10 +1228,10 @@ export function mountApp(root) {
         const id = actionEl.dataset.id;
         if (nightPrepSelected.includes(id)) {
           nightPrepSelected = nightPrepSelected.filter((x) => x !== id);
-        } else if (nightPrepSelected.length < 2) {
+        } else if (nightPrepSelected.length < 3) {
           nightPrepSelected = [...nightPrepSelected, id];
         } else {
-          nightPrepSelected = [nightPrepSelected[1], id];
+          nightPrepSelected = [...nightPrepSelected.slice(1), id];
         }
         render();
         break;
@@ -1246,7 +1347,7 @@ export function mountApp(root) {
         const res = session.fillWater();
         activeSpotModal = null;
         if (res.ok) {
-          sound.sfx.success();
+          sound.sfx.waterSplash();
           addFloatPop("BUCKET FULL!", 20, 44);
           addToast(res.message, "good");
           statusLine = res.message;
@@ -1261,7 +1362,7 @@ export function mountApp(root) {
         const res = session.inspectClue();
         activeSpotModal = null;
         if (res.ok) {
-          sound.sfx.coin();
+          sound.sfx.cluePin();
           clueModal = res.clue;
           saveProgress();
         } else {

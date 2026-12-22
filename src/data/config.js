@@ -332,6 +332,24 @@ export const CONFIG = {
 
   shopItems: [
     {
+      id: "flask",
+      name: "Steel Flask",
+      icon: "🥤",
+      price: 90,
+      effect: { bonusStartEnergy: 10 },
+      perk: "+10 bonus energy (can hit 100 with less drain) every morning",
+      flavor: "Keeps water cold and hostel morale high.",
+    },
+    {
+      id: "id_lanyard",
+      name: "Spare ID Lanyard",
+      icon: "🪪",
+      price: 120,
+      effect: { immuneIdForget: true },
+      perk: "Never forget your ID card when rushing bag!",
+      flavor: "Clipped permanently to your backpack strap.",
+    },
+    {
       id: "cycle",
       name: "Heroic Cycle",
       icon: "🚲",
@@ -339,6 +357,15 @@ export const CONFIG = {
       travelMinutes: 35,
       perk: "35 min commute, ₹0 fare forever",
       flavor: "Slightly squeaky bell. Terrifies pigeons.",
+    },
+    {
+      id: "powerbank",
+      name: "Turbo Powerbank",
+      icon: "🔋",
+      price: 160,
+      effect: { lowEnergyThresholdDelta: -10 },
+      perk: "Low-energy slowdown kicks in below 20 instead of 30",
+      flavor: "Survives 4% battery crises like a champ.",
     },
     {
       id: "scooty",
@@ -350,4 +377,22 @@ export const CONFIG = {
       flavor: "Neon stickers add +5 imaginary horsepower.",
     },
   ],
+
+  combo: {
+    bonusCoinsPerStreak: 5,
+    maxStreakCoins: 25,
+    scorePerStreak: 8,
+  },
+
+  coachTips: {
+    "Deciding / daydreaming": "Clock ticks while you stare! Plan your next 2 chores during the animation.",
+    "Freshen Up": "If you're tight on time, stack rice cooking with quick chores before showering.",
+    "Clean Room": "Tidy rooms feel good, and save 4 minutes of frantic searching tomorrow!",
+    "Tiffin & Fuel": "Start rice FIRST so it cooks passively while you clear the rest of the room.",
+    "Dress & Bag": "Packing the night before saves half your morning panic AND protects your ID card.",
+    "Garbage Bag": "Hit fixed deadlines (like the 9:45 AM van!) before flexible chores.",
+    "Forgot ID card gate delay": "Rushing Dress & Bag has a 45% ID-forget risk — or grab the Spare Lanyard in Shop!",
+    "Snooze button": "Every extra snooze steals precious travel buffer. Smash the alarm fast!",
+    default: "Stack passive chores (like rice!) with active ones to beat 11:00 AM with calm energy.",
+  },
 };

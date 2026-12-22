@@ -124,6 +124,23 @@ export function createSoundEngine(initialMuted = false) {
           playTone({ freq: f, type: "triangle", duration: 0.22, gain: 0.07, delay: i * 0.1 });
         });
       },
+      combo: () => {
+        playTone({ freq: 587.33, type: "sine", duration: 0.08, gain: 0.065 });
+        playTone({ freq: 880, type: "sine", duration: 0.12, gain: 0.065, delay: 0.06 });
+      },
+      bonus: () => {
+        [659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          playTone({ freq: f, type: "sine", duration: 0.14, gain: 0.06, delay: i * 0.06 });
+        });
+      },
+      cluePin: () => {
+        playTone({ freq: 440, type: "triangle", duration: 0.09, gain: 0.07 });
+        playTone({ freq: 660, type: "triangle", duration: 0.14, gain: 0.06, delay: 0.07 });
+      },
+      waterSplash: () => {
+        playTone({ freq: 480, type: "sine", duration: 0.07, gain: 0.05, slideTo: 920 });
+        playTone({ freq: 620, type: "sine", duration: 0.09, gain: 0.05, slideTo: 1120, delay: 0.06 });
+      },
     },
   };
 }

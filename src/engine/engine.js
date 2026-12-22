@@ -42,9 +42,44 @@ export function createGameSession({
     return (round.twists || []).find((t) => t.type === type) ?? null;
   }
 
+  function getGearEffects() {
+    const agg = { bonusStartEnergy: 0, immuneIdForget: false, lowEnergyThresholdDelta: 0 };
+    for (const itemId of save.inventory || []) {
+      const item = (config.shopItems || []).find((i) => i.id === itemId);
+      const eff = item?.effect;
+      if (!eff) continue;
+      if (eff.bonusStartEnergy) agg.bonusStartEnergy += eff.bonusStartEnergy;
+      if (eff.immuneIdForget) agg.immuneIdForget = true;
+      if (eff.lowEnergyThresholdDelta) agg.lowEnergyThresholdDelta += eff.lowEnergyThresholdDelta;
+    }
+    return agg;
+  }
+
+  function getEffectiveConfig() {
+    const gear = getGearEffects();
+    return {
+      ...config,
+      lowEnergyThreshold: Math.max(0, config.lowEnergyThreshold + gear.lowEnergyThresholdDelta),
+    };
+  }
+
+  function bumpCombo() {
+    if (!dayState) return;
+    dayState.comboStreak += 1;
+    if (dayState.comboStreak > dayState.maxComboStreak) {
+      dayState.maxComboStreak = dayState.comboStreak;
+    }
+  }
+
+  function resetCombo() {
+    if (!dayState) return;
+    dayState.comboStreak = 0;
+  }
+
   function startDay(dayIndex = save.currentDayIndex) {
     const idx = clamp(dayIndex, 0, rounds.length - 1);
     const round = getRound(idx);
+    const gear = getGearEffects();
     const snoozeTwist = findTwist(round, "fleeing_snooze");
     const deadlineTwist = findTwist(round, "deadline_task");
     const utilityTwist = findTwist(round, "utility_window");
@@ -63,16 +98,22 @@ export function createGameSession({
       clockMin: config.startTimeMin + (round.startTimeOffsetMin ?? 0),
       guessArrivalMin: null,
       arrivalMin: null,
-      energy: config.initialEnergy,
+      energy: clamp(config.initialEnergy + gear.bonusStartEnergy, config.minEnergy, config.maxEnergy),
+      bonusEnergyShield: gear.bonusStartEnergy,
+      immuneIdForget: gear.immuneIdForget,
       scoreDelta: 0,
       mood: "sleepy",
       actionsTaken: 0,
       idleMinutes: 0,
       snoozeCount: 0,
+      comboStreak: 0,
+      maxComboStreak: 0,
+      coinsSpentToday: 0,
       completedTasks: {},
       nextDayPenaltiesEarned: { searchExtraMin: 0, extraCleanMin: 0 },
       carryoverPenalties: carryover,
       nightPrepDressReduction: 0,
+      nightPrepCleanReduction: 0,
       nightPrepSkipSnooze: false,
       nightPrepDone: !round.hasNightPrep,
       rice: {
@@ -143,6 +184,7 @@ export function createGameSession({
           dayState.rice.status = "burnt";
           dayState.scoreDelta -= config.rice.burntScorePenalty;
           dayState.mood = "burnt";
+          resetCombo();
           pushLog("SMOKE! The rice burnt in the cooker!", "bad");
         }
       } else if (now >= dayState.rice.readyAtMin) {
@@ -167,6 +209,7 @@ export function createGameSession({
           dayState.nextDayPenaltiesEarned.extraCleanMin += dayState.deadlineTask.nextDayPenalty.extraCleanMin;
         }
         dayState.mood = "panicked";
+        resetCombo();
         pushLog(dayState.deadlineTask.missedMessage, "bad");
       }
     }
@@ -195,7 +238,13 @@ export function createGameSession({
 
   function adjustEnergy(delta) {
     if (!dayState) return 0;
-    dayState.energy = clamp(dayState.energy + delta, config.minEnergy, config.maxEnergy);
+    let effectiveDelta = delta;
+    if (delta < 0 && dayState.bonusEnergyShield > 0) {
+      const absorbed = Math.min(dayState.bonusEnergyShield, Math.abs(delta));
+      dayState.bonusEnergyShield -= absorbed;
+      effectiveDelta += absorbed;
+    }
+    dayState.energy = clamp(dayState.energy + effectiveDelta, config.minEnergy, config.maxEnergy);
     return dayState.energy;
   }
 
@@ -203,6 +252,7 @@ export function createGameSession({
     if (amount <= 0) return true;
     if (save.coins < amount) return false;
     save.coins -= amount;
+    if (dayState) dayState.coinsSpentToday += amount;
     return true;
   }
 
@@ -263,12 +313,13 @@ export function createGameSession({
 
   function applyNightPrep(selectedIds) {
     if (!dayState) return { ok: false, reason: "No active day" };
-    const picked = [...new Set(selectedIds)].slice(0, 2);
+    const picked = [...new Set(selectedIds)].slice(0, 3);
     for (const id of picked) {
       const choice = nightPrepChoices.find((c) => c.id === id);
       if (!choice) continue;
       const eff = choice.effect || {};
       if (eff.nightPrepDressReduction) dayState.nightPrepDressReduction += eff.nightPrepDressReduction;
+      if (eff.nightPrepCleanReduction) dayState.nightPrepCleanReduction += eff.nightPrepCleanReduction;
       if (eff.nightPrepSkipSnooze) {
         dayState.nightPrepSkipSnooze = true;
         if (dayState.snooze) dayState.snooze.resolved = true;
@@ -299,10 +350,12 @@ export function createGameSession({
     if (caught) {
       dayState.scoreDelta += dayState.snooze.catchBonusScore ?? 0;
       dayState.mood = "happy";
+      bumpCombo();
       pushLog("SMASH! Caught the rebel alarm!", "good");
     } else {
       const pen = dayState.snooze.snoozePenaltyMin ?? 3;
       dayState.snoozeCount += 1;
+      resetCombo();
       advanceMinutes(pen, "Snooze button");
       dayState.mood = "panicked";
       pushLog(`Snoozed! Lost ${pen} minutes.`, "bad");
@@ -353,6 +406,9 @@ export function createGameSession({
     if (task.id === "dress" && !mode.isSkip && dayState.nightPrepDressReduction > 0) {
       baseMinutes = Math.max(2, baseMinutes - dayState.nightPrepDressReduction);
     }
+    if (task.id === "clean" && !mode.isSkip && dayState.nightPrepCleanReduction > 0) {
+      baseMinutes = Math.max(2, baseMinutes - dayState.nightPrepCleanReduction);
+    }
     if (
       dayState.waterWindow?.status === "missed" &&
       dayState.waterWindow.missedPenalty?.taskId === taskId &&
@@ -362,7 +418,7 @@ export function createGameSession({
       extraEnergy -= dayState.waterWindow.missedPenalty.extraEnergyCost;
     }
 
-    const actualMinutes = scaleTaskMinutes(baseMinutes, dayState.energy, config);
+    const actualMinutes = scaleTaskMinutes(baseMinutes, dayState.energy, getEffectiveConfig());
     const slowed = actualMinutes > baseMinutes;
     advanceMinutes(actualMinutes, task.name);
     adjustEnergy((mode.energyDelta ?? 0) + extraEnergy);
@@ -370,10 +426,15 @@ export function createGameSession({
     addTag(mode.tag);
 
     let forgotId = false;
-    if (mode.forgetIdChance && rng.chance(mode.forgetIdChance)) {
+    if (mode.forgetIdChance && !dayState.immuneIdForget && rng.chance(mode.forgetIdChance)) {
       forgotId = true;
       dayState.forgotId = true;
+      resetCombo();
       pushLog("Uh oh… did you leave your ID card on the desk?", "warn");
+    } else if (mode.proper || mode.startsCooking) {
+      bumpCombo();
+    } else if (mode.isSkip) {
+      resetCombo();
     }
 
     if (mode.nextDayPenalty) {
@@ -436,7 +497,7 @@ export function createGameSession({
       return { ok: false, reason: "Rice already collected" };
     }
 
-    const activeMin = scaleTaskMinutes(config.rice.collectActiveMin, dayState.energy, config);
+    const activeMin = scaleTaskMinutes(config.rice.collectActiveMin, dayState.energy, getEffectiveConfig());
     if (dayState.rice.status === "burnt") {
       advanceMinutes(activeMin, "Scraping burnt rice");
       adjustEnergy(config.rice.burntEnergyGain);
@@ -450,6 +511,7 @@ export function createGameSession({
       dayState.rice.status = "burnt";
       dayState.scoreDelta -= config.rice.burntScorePenalty;
       dayState.mood = "burnt";
+      resetCombo();
       return { ok: true, status: "burnt", minutes: 0, energyGain: 0 };
     }
 
@@ -459,6 +521,7 @@ export function createGameSession({
     dayState.scoreDelta += config.rice.collectScore;
     dayState.completedTasks.tiffin = { modeId: "proper", proper: true, minutes: (dayState.completedTasks.tiffin?.minutes ?? 0) + activeMin };
     dayState.mood = "happy";
+    bumpCombo();
     addTag("pressure_cooker_pro");
     pushLog("PERFECT! Steaming hot rice packed!", "good");
     return { ok: true, status: "collected", minutes: activeMin, energyGain: config.rice.collectEnergyGain };
@@ -472,13 +535,14 @@ export function createGameSession({
     if (ww.status === "waiting") return { ok: false, reason: `Water starts at ${formatTime(ww.windowStartMin)}` };
     if (ww.status === "missed") return { ok: false, reason: "Water supply already stopped" };
 
-    const mins = scaleTaskMinutes(ww.fillMinutes, dayState.energy, config);
+    const mins = scaleTaskMinutes(ww.fillMinutes, dayState.energy, getEffectiveConfig());
     advanceMinutes(mins, "Fill water bucket");
     adjustEnergy(ww.energyDelta ?? 0);
     dayState.scoreDelta += ww.scoreDelta ?? 0;
     ww.status = "filled";
     addTag(ww.successTag);
     dayState.mood = "happy";
+    bumpCombo();
     dayState.actionsTaken += 1;
     pushLog(ww.successText, "good");
     const triggeredEvent = checkRoomTriggers();
@@ -490,10 +554,11 @@ export function createGameSession({
     if (!dayState.clueId) return { ok: false, reason: "No clue today" };
     if (dayState.clueCollected) return { ok: false, reason: "Clue already inspected" };
     const clue = clues[dayState.clueId];
-    const mins = scaleTaskMinutes(clue.inspectMinutes ?? config.clueInspectMinutes, dayState.energy, config);
+    const mins = scaleTaskMinutes(clue.inspectMinutes ?? config.clueInspectMinutes, dayState.energy, getEffectiveConfig());
     advanceMinutes(mins, "Inspecting clue");
     dayState.clueCollected = true;
     dayState.actionsTaken += 1;
+    bumpCombo();
     if (!judgeMode && !save.cluesFound.includes(clue.id)) {
       save.cluesFound.push(clue.id);
     }
@@ -567,7 +632,7 @@ export function createGameSession({
     }
 
     dayState.travelChoiceId = opt.id;
-    const travelMins = scaleTaskMinutes(opt.minutes, dayState.energy, config);
+    const travelMins = scaleTaskMinutes(opt.minutes, dayState.energy, getEffectiveConfig());
     advanceMinutes(travelMins, `Travel (${opt.name})`);
     adjustEnergy(opt.energyDelta ?? 0);
 
